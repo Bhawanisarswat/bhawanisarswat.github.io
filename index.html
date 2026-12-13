@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="विद्या सागर ऑनलाइन एजुकेशन प्लेटफॉर्म">
+  <title>विद्या सागर | Online Education</title>
+  <style>
+    :root{--navy:#10213b;--blue:#2457d6;--sky:#eaf1ff;--gold:#f5b942;--ink:#17243a;--muted:#66738a;--paper:#f7f9fd;--white:#fff}
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;color:var(--ink);background:var(--paper);line-height:1.6}
+    a{text-decoration:none;color:inherit}.wrap{width:min(1120px,92%);margin:auto}
+    header{background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 3px 18px #10213b12}
+    .nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800;color:var(--navy);font-size:21px}
+    .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--blue),#6e91f2);display:grid;place-items:center;color:#fff;font-size:22px}
+    nav{display:flex;align-items:center;gap:24px;color:#43516a;font-size:14px}nav a:hover{color:var(--blue)}
+    .btn{display:inline-block;border:0;border-radius:10px;padding:12px 19px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
+    .btn:hover{filter:brightness(.94)}.btn.light{background:#fff;color:var(--blue);border:1px solid #d9e3ff}
+    .hero{background:radial-gradient(circle at 85% 20%,#426fe0 0,transparent 32%),linear-gradient(120deg,#10213b,#1e438d);color:white;padding:82px 0 76px;overflow:hidden}
+    .hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:45px;align-items:center}
+    .eyebrow{color:#ffcf70;font-weight:700;letter-spacing:.4px}.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.15;margin:14px 0}.hero p{font-size:18px;color:#e0e9ff;max-width:620px}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:27px}.hero .btn{background:var(--gold);color:#17243a}.hero .btn.light{background:transparent;color:#fff;border-color:#ffffff70}
+    .hero-card{background:#ffffff12;border:1px solid #ffffff35;border-radius:24px;padding:28px;backdrop-filter:blur(8px)}
+    .hero-card .big{font-size:58px}.hero-card h3{margin:5px 0 8px;font-size:22px}.hero-card p{font-size:15px;margin:0}
+    section{padding:70px 0}.section-head{text-align:center;max-width:700px;margin:0 auto 35px}.section-head h2{font-size:32px;color:var(--navy);margin:0 0 8px}.section-head p{color:var(--muted);margin:0}
+    .features,.courses{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .card{background:#fff;border:1px solid #e8edf6;border-radius:18px;padding:24px;box-shadow:0 8px 24px #10213b08}
+    .ico{width:48px;height:48px;border-radius:14px;background:var(--sky);display:grid;place-items:center;font-size:24px;margin-bottom:14px}
+    .card h3{margin:5px 0 8px;color:var(--navy)}.card p{margin:0;color:var(--muted);font-size:14px}
+    .course-tag{display:inline-block;background:#edf3ff;color:#2457d6;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:700;margin-bottom:12px}
+    .course-card{padding:0;overflow:hidden}.course-top{height:110px;background:linear-gradient(135deg,#dce7ff,#a9c0ff);display:grid;place-items:center;font-size:42px}.course-body{padding:21px}
+    .course-body .btn{margin-top:17px;padding:9px 14px;font-size:13px}
+    .about{background:#fff}.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center}
+    .about-panel{background:linear-gradient(145deg,#eaf1ff,#f7f9ff);border-radius:24px;padding:35px;text-align:center}.about-panel .big{font-size:70px}
+    .about h2{font-size:32px;color:var(--navy);line-height:1.2}.about p{color:var(--muted)}
+    .contact-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:24px}.contact-info{background:var(--navy);color:white;border-radius:18px;padding:28px}.contact-info p{color:#dce6fa}
+    form{background:#fff;border:1px solid #e8edf6;border-radius:18px;padding:26px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    label{font-size:13px;font-weight:700;color:#45536b}input,select,textarea{width:100%;margin-top:6px;padding:12px;border:1px solid #dce3ef;border-radius:9px;font:inherit;background:#fff}textarea{min-height:95px;resize:vertical}.full{grid-column:1/-1}
+    footer{background:#0b1729;color:#dce5f5;padding:26px 0;text-align:center;font-size:13px}
+    .note{font-size:12px;color:#77849a;margin-top:8px}
+    @media(max-width:800px){nav{gap:12px;font-size:12px}.hero-grid,.about-grid,.contact-grid{grid-template-columns:1fr}.features,.courses{grid-template-columns:1fr 1fr}}
+    @media(max-width:560px){.nav{padding:12px 0;align-items:flex-start;flex-direction:column}.nav nav{width:100%;overflow:auto;padding-bottom:5px}.nav>.btn{display:none}.hero{padding:58px 0}.features,.courses{grid-template-columns:1fr}section{padding:52px 0}form{grid-template-columns:1fr}.full{grid-column:auto}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#"><span class="logo">वि</span><span>विद्या सागर<small style="display:block;font-size:10px;color:#738099;font-weight:600;letter-spacing:1px">ONLINE EDUCATION</small></span></a>
+    <nav><a href="#home">होम</a><a href="#courses">कोर्स</a><a href="#about">हमारे बारे में</a><a href="#admission">रजिस्ट्रेशन</a><a href="#contact">संपर्क</a></nav>
+    <a class="btn" href="#admission">अभी जुड़ें</a>
+  </div>
+</header>
+<main>
+  <section class="hero" id="home">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">सीखें • बढ़ें • सफल बनें</div>
+        <h1>आपकी पढ़ाई, आपकी सफलता की नई शुरुआत</h1>
+        <p>विद्या सागर ऑनलाइन एजुकेशन प्लेटफॉर्म पर अपनी सीखने की यात्रा शुरू करें। गुणवत्तापूर्ण शिक्षा और बेहतर भविष्य की ओर एक कदम।</p>
+        <div class="hero-actions"><a class="btn" href="#courses">कोर्स देखें</a><a class="btn light" href="#admission">रजिस्ट्रेशन करें</a></div>
+      </div>
+      <div class="hero-card"><div class="big">🎓</div><h3>ज्ञान से सफलता तक</h3><p>अपनी रुचि और लक्ष्य के अनुसार सीखने का अवसर।</p></div>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
+      <div class="section-head"><h2>हमारी खास सुविधाएँ</h2><p>सीखने को सरल, व्यवस्थित और सभी के लिए सुलभ बनाने का प्रयास।</p></div>
+      <div class="features">
+        <article class="card"><div class="ico">📚</div><h3>ऑनलाइन कोर्स</h3><p>विभिन्न विषयों और कौशलों के लिए कोर्स की जानकारी एक ही जगह।</p></article>
+        <article class="card"><div class="ico">📝</div><h3>आसान रजिस्ट्रेशन</h3><p>अपनी जानकारी देकर कोर्स के लिए रुचि दर्ज करें।</p></article>
+        <article class="card"><div class="ico">📱</div><h3>मोबाइल फ्रेंडली</h3><p>मोबाइल, टैबलेट और कंप्यूटर पर आसानी से उपयोग करें।</p></article>
+      </div>
+    </div>
+  </section>
+  <section id="courses" style="background:#eef3fc">
+    <div class="wrap">
+      <div class="section-head"><h2>हमारे कोर्स</h2><p>यहाँ अपने वास्तविक कोर्स, कक्षाएँ और विषय जोड़ें।</p></div>
+      <div class="courses">
+        <article class="card course-card"><div class="course-top">📖</div><div class="course-body"><span class="course-tag">कोर्स 01</span><h3>सामान्य अध्ययन</h3><p>विषय, पाठ्यक्रम और कक्षा की जानकारी जल्द उपलब्ध होगी।</p><a class="btn" href="#admission">जानकारी लें</a></div></article>
+        <article class="card course-card"><div class="course-top">💻</div><div class="course-body"><span class="course-tag">कोर्स 02</span><h3>कंप्यूटर शिक्षा</h3><p>कंप्यूटर सीखने और डिजिटल कौशल विकसित करने के लिए।</p><a class="btn" href="#admission">जानकारी लें</a></div></article>
+        <article class="card course-card"><div class="course-top">🗣️</div><div class="course-body"><span class="course-tag">कोर्स 03</span><h3>भाषा एवं कौशल</h3><p>भाषा, संवाद और व्यक्तिगत कौशल से जुड़ी पढ़ाई।</p><a class="btn" href="#admission">जानकारी लें</a></div></article>
+      </div>
+    </div>
+  </section>
+  <section class="about" id="about">
+    <div class="wrap about-grid">
+      <div class="about-panel"><div class="big">🌱</div><h3 style="color:#10213b">हर विद्यार्थी के लिए सीखने का अवसर</h3><p style="color:#66738a">विद्या सागर</p></div>
+      <div><span class="course-tag">हमारे बारे में</span><h2>शिक्षा ही उज्ज्वल भविष्य की नींव है</h2><p>विद्या सागर का उद्देश्य विद्यार्थियों को सीखने के अवसर और उपयोगी शैक्षणिक जानकारी उपलब्ध कराना है। यहाँ संस्थान का परिचय, शिक्षकों की जानकारी और पढ़ाई से जुड़े अपडेट प्रकाशित किए जा सकते हैं।</p><a class="btn" href="#contact">हमसे संपर्क करें</a></div>
+    </div>
+  </section>
+  <section id="admission">
+    <div class="wrap">
+      <div class="section-head"><h2>विद्यार्थी रजिस्ट्रेशन / पूछताछ</h2><p>अपनी जानकारी भरें। यह शुरुआती डेमो फॉर्म है; अभी जानकारी सर्वर पर सेव या ईमेल नहीं होती।</p></div>
+      <form id="enquiry">
+        <div><label for="student">विद्यार्थी का नाम</label><input id="student" name="student" required placeholder="अपना नाम लिखें"></div>
+        <div><label for="phone">मोबाइल नंबर</label><input id="phone" name="phone" required inputmode="tel" pattern="[0-9+\-\s]{10,15}" placeholder="मोबाइल नंबर"></div>
+        <div><label for="course">कोर्स चुनें</label><select id="course" name="course"><option>सामान्य अध्ययन</option><option>कंप्यूटर शिक्षा</option><option>भाषा एवं कौशल</option><option>अन्य</option></select></div>
+        <div><label for="city">शहर / गाँव</label><input id="city" name="city" placeholder="अपना शहर या गाँव"></div>
+        <div class="full"><label for="message">आपका संदेश</label><textarea id="message" name="message" placeholder="आप क्या जानना चाहते हैं?"></textarea></div>
+        <div class="full"><button class="btn" type="submit">जानकारी भेजें</button><div class="note" id="form-note" role="status"></div></div>
+      </form>
+    </div>
+  </section>
+  <section id="contact" style="background:#eef3fc">
+    <div class="wrap contact-grid">
+      <div class="contact-info"><h2>संपर्क करें</h2><p>कोर्स, एडमिशन या अन्य जानकारी के लिए हमसे संपर्क करें।</p><p>📞 मोबाइल: अपना नंबर यहाँ जोड़ें</p><p>✉️ ईमेल: अपना ईमेल यहाँ जोड़ें</p><p>📍 पता: अपना पता यहाँ जोड़ें</p></div>
+      <div class="card"><h3>विद्या सागर ऑनलाइन एजुकेशन</h3><p>हमारी वेबसाइट पर नए कोर्स, नोट्स, क्लास अपडेट और महत्वपूर्ण सूचनाएँ प्रकाशित की जा सकती हैं।</p><p class="note">प्रकाशित करने से पहले मोबाइल नंबर, ईमेल, पता और कोर्स की सही जानकारी भरें।</p></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">© <span id="year"></span> विद्या सागर | Online Education Platform</div></footer>
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+  document.getElementById('enquiry').addEventListener('submit', function(e){
+    e.preventDefault();
+    document.getElementById('form-note').textContent = 'धन्यवाद! यह डेमो फॉर्म है। जानकारी अभी सेव नहीं हुई है; वेबसाइट के संचालक से सीधे संपर्क करें।';
+    this.reset();
+  });
+</script>
+</body>
+</html>
