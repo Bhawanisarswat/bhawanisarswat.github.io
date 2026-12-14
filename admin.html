@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>विद्या सागर | Admin Login</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -123,6 +124,7 @@
   <option value="Admission Done">Admission Done</option>
 </select>
       <div id="enquiries">लोड हो रहा है...</div>
+      <button id="exportBtn">📥 Download Excel</button>
       <button id="logoutBtn">Logout</button>
     </div>
 
@@ -139,6 +141,8 @@
     );
 
     const message = document.getElementById("message");
+    
+    let allEnquiries = [];
 
     async function loadEnquiries() {
       const { data, error } = await supabaseClient
@@ -151,6 +155,7 @@
         return;
       }
 
+      allEnquiries = data;
       document.getElementById("enquiries").innerHTML = "";
       document.getElementById("totalCount").textContent = data.length;
 
@@ -287,6 +292,38 @@ document.getElementById("statusFilter").addEventListener("change", () => {
     document.getElementById("searchEnquiry").addEventListener("input", () => {
   loadEnquiries();
 });
+    document.getElementById("exportBtn").onclick = () => {
+  if (!allEnquiries.length) {
+    alert("डाउनलोड करने के लिए कोई Enquiry नहीं है।");
+    return;
+  }
+
+  const rows = allEnquiries.map(item => ({
+    "नाम": item.student_name || "",
+    "मोबाइल": item.phone || "",
+    "कोर्स": item.course || "",
+    "शहर": item.city || "",
+    "मैसेज": item.message || "",
+    "स्थिति": item.status || "New",
+    "तारीख": item.created_at
+      ? new Date(item.created_at).toLocaleString("hi-IN")
+      : ""
+  }));
+
+  const worksheet = XLSX.utils.json_to_sheet(rows);
+  const workbook = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    workbook,
+    worksheet,
+    "Student Enquiries"
+  );
+
+  XLSX.writeFile(
+    workbook,
+    "Vidya-Sagar-Student-Enquiries.xlsx"
+  );
+};
     checkLogin();
   </script>
 </body>
