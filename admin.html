@@ -154,7 +154,20 @@
         message.textContent = "जानकारी नहीं मिली: " + error.message;
         return;
       }
+const { data: courses, error: coursesError } = await supabaseClient
+  .from("courses")
+  .select("title, price");
 
+if (coursesError) {
+  message.textContent = "कोर्स की फीस नहीं मिली: " + coursesError.message;
+  return;
+}
+
+const courseFees = {};
+courses.forEach(course => {
+  courseFees[course.title] = Number(course.price) || 0;
+});
+      
       allEnquiries = data;
       document.getElementById("enquiries").innerHTML = "";
       document.getElementById("totalCount").textContent = data.length;
@@ -183,13 +196,20 @@ searchData.forEach(item => {
         const card = document.createElement("div");
         card.className = "entry";
 
-        const details = [
-          "नाम: " + (item.student_name || ""),
-          "फोन: " + (item.phone || ""),
-          "कोर्स: " + (item.course || ""),
-          "शहर: " + (item.city || ""),
-          "मैसेज: " + (item.message || "")
-        ];
+      const totalFee = courseFees[item.course] || 0;
+const paidFee = Number(item.paid_amount) || 0;
+const remainingFee = Math.max(0, totalFee - paidFee);
+
+const details = [
+  "नाम: " + (item.student_name || ""),
+  "फोन: " + (item.phone || ""),
+  "कोर्स: " + (item.course || ""),
+  "कुल फीस: ₹" + totalFee,
+  "जमा फीस: ₹" + paidFee,
+  "बाकी फीस: ₹" + remainingFee,
+  "शहर: " + (item.city || ""),
+  "मैसेज: " + (item.message || "")
+];
 
         details.forEach(line => {
           const p = document.createElement("p");
