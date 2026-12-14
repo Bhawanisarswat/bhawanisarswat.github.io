@@ -97,8 +97,12 @@
       <form id="enquiry">
         <div><label for="student">विद्यार्थी का नाम</label><input id="student" name="student" required placeholder="अपना नाम लिखें"></div>
         <div><label for="phone">मोबाइल नंबर</label><input id="phone" name="phone" required inputmode="tel" pattern="[0-9+\-\s]{10,15}" placeholder="मोबाइल नंबर"></div>
-        <div><label for="course">कोर्स चुनें</label><select id="course" name="course"><option>सामान्य अध्ययन</option><option>कंप्यूटर शिक्षा</option><option>भाषा एवं कौशल</option><option>अन्य</option></select></div>
-        <div><label for="city">शहर / गाँव</label><input id="city" name="city" placeholder="अपना शहर या गाँव"></div>
+<div>
+  <label for="course">कोर्स चुनें</label>
+  <select id="course" name="course" required>
+    <option value="">कोर्स लोड हो रहे हैं...</option>
+  </select>
+</div>        <div><label for="city">शहर / गाँव</label><input id="city" name="city" placeholder="अपना शहर या गाँव"></div>
         <div class="full"><label for="message">आपका संदेश</label><textarea id="message" name="message" placeholder="आप क्या जानना चाहते हैं?"></textarea></div>
         <div class="full"><button class="btn" type="submit">जानकारी भेजें</button><div class="note" id="form-note" role="status"></div></div>
       </form>
@@ -139,7 +143,20 @@ async function loadCourses() {
     container.textContent = 'कोर्स लोड नहीं हुए: ' + error.message;
     return;
   }
+const courseSelect = document.getElementById('course');
+courseSelect.replaceChildren();
 
+const defaultOption = document.createElement('option');
+defaultOption.value = '';
+defaultOption.textContent = 'कोर्स चुनें';
+courseSelect.appendChild(defaultOption);
+
+(data || []).forEach(course => {
+  const option = document.createElement('option');
+  option.value = course.title;
+  option.textContent = course.title;
+  courseSelect.appendChild(option);
+});
   container.replaceChildren();
 
   if (!data || data.length === 0) {
