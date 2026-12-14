@@ -165,7 +165,8 @@ if (coursesError) {
 
 const courseFees = {};
 courses.forEach(course => {
-  courseFees[course.title] = Number(course.price) || 0;
+courseFees[(course.title || "").trim().toLowerCase()] =
+  Number(course.price) || 0;
 });
       
       allEnquiries = data;
@@ -196,7 +197,7 @@ searchData.forEach(item => {
         const card = document.createElement("div");
         card.className = "entry";
 
-      const totalFee = courseFees[item.course] || 0;
+const totalFee = courseFees[(item.course || "").trim().toLowerCase()] || 0;
 const paidFee = Number(item.paid_amount) || 0;
 const remainingFee = Math.max(0, totalFee - paidFee);
 
