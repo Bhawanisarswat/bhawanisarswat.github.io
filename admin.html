@@ -94,6 +94,12 @@
 
     <div id="dashboard">
       <h3>Student Enquiries</h3>
+      <input
+  type="text"
+  id="searchEnquiry"
+  placeholder="नाम या मोबाइल नंबर से खोजें..."
+  style="width:100%; padding:12px; margin:10px 0; border:1px solid #ccc; border-radius:8px;"
+>
       <div class="stats-container">
   <div class="stat-card">
     <h2 id="totalCount">0</h2>
@@ -158,8 +164,17 @@ const selectedStatus = document.getElementById("statusFilter").value;
 const filteredData = selectedStatus === "All"
   ? data
   : data.filter(item => (item.status || "New") === selectedStatus);
+      const searchText = document
+  .getElementById("searchEnquiry")
+  .value.toLowerCase()
+  .trim();
 
-filteredData.forEach(item => {
+const searchData = filteredData.filter(item =>
+  (item.student_name || "").toLowerCase().includes(searchText) ||
+  (item.phone || "").includes(searchText)
+);
+
+searchData.forEach(item => {
         const card = document.createElement("div");
         card.className = "entry";
 
@@ -228,7 +243,7 @@ card.appendChild(statusSelect);
         document.getElementById("enquiries").appendChild(card);
       });
 
-     if (!filteredData.length) {
+    if (!searchData.length) {
         document.getElementById("enquiries").textContent =
           "अभी कोई Enquiry नहीं है।";
       }
@@ -267,6 +282,9 @@ card.appendChild(statusSelect);
       location.reload();
     };
 document.getElementById("statusFilter").addEventListener("change", () => {
+  loadEnquiries();
+});
+    document.getElementById("searchEnquiry").addEventListener("input", () => {
   loadEnquiries();
 });
     checkLogin();
