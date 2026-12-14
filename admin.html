@@ -107,7 +107,27 @@
           p.textContent = line;
           card.appendChild(p);
         });
+const deleteBtn = document.createElement("button");
+deleteBtn.textContent = "Delete";
+deleteBtn.style.background = "red";
 
+deleteBtn.onclick = async () => {
+  if (!confirm("क्या आप यह Enquiry डिलीट करना चाहते हैं?")) return;
+
+  const { error } = await supabaseClient
+    .from("student_enquiries")
+    .delete()
+    .eq("id", item.id);
+
+  if (error) {
+    alert("Delete नहीं हुआ: " + error.message);
+    return;
+  }
+
+  card.remove();
+};
+
+card.appendChild(deleteBtn);
         document.getElementById("enquiries").appendChild(card);
       });
 
