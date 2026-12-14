@@ -174,12 +174,43 @@ async function loadCourses() {
 
 loadCourses();
 
-document.getElementById('enquiry').addEventListener('submit', function(e) {
+
+document.getElementById('enquiry').addEventListener('submit', async function(e) {
   e.preventDefault();
-  document.getElementById('form-note').textContent =
-    'धन्यवाद! यह डेमो फॉर्म है। जानकारी अभी सेव नहीं हुई है।';
+
+  const note = document.getElementById('form-note');
+  const button = this.querySelector('button[type="submit"]');
+
+  const formData = new FormData(this);
+
+  const studentData = {
+    student_name: formData.get('student'),
+    phone: formData.get('phone'),
+    course: formData.get('course'),
+    city: formData.get('city'),
+    message: formData.get('message')
+  };
+
+  button.disabled = true;
+  button.textContent = 'भेजा जा रहा है...';
+  note.textContent = '';
+
+  const { error } = await supabaseClient
+    .from('student_enquiries')
+    .insert([studentData]);
+
+  button.disabled = false;
+  button.textContent = 'जानकारी भेजें';
+
+  if (error) {
+    note.textContent = 'जानकारी सेव नहीं हुई: ' + error.message;
+    return;
+  }
+
+  note.textContent = 'धन्यवाद! आपकी जानकारी सफलतापूर्वक जमा हो गई है।';
   this.reset();
 });
+
 </script>
 
 </body>
