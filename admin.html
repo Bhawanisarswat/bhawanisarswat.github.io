@@ -265,6 +265,50 @@ statusSelect.onchange = async () => {
 };
 
 card.appendChild(statusSelect);
+  const paidInput = document.createElement("input");
+paidInput.type = "number";
+paidInput.min = "0";
+paidInput.max = String(totalFee);
+paidInput.step = "0.01";
+paidInput.placeholder = "जमा फीस भरें";
+paidInput.value = String(paidFee);
+card.appendChild(paidInput);
+
+const saveFeeBtn = document.createElement("button");
+saveFeeBtn.textContent = "जमा फीस सेव करें";
+
+saveFeeBtn.onclick = async () => {
+  const newPaidFee = Number(paidInput.value);
+
+  if (
+    !Number.isFinite(newPaidFee) ||
+    newPaidFee < 0 ||
+    newPaidFee > totalFee
+  ) {
+    alert("0 से कुल फीस तक सही राशि भरें।");
+    return;
+  }
+
+  saveFeeBtn.disabled = true;
+
+  const { error } = await supabaseClient
+    .from("student_enquiries")
+    .update({ paid_amount: newPaidFee })
+    .eq("id", item.id);
+
+  saveFeeBtn.disabled = false;
+
+  if (error) {
+    alert("फीस सेव नहीं हुई: " + error.message);
+    return;
+  }
+
+  item.paid_amount = newPaidFee;
+  alert("जमा फीस सफलतापूर्वक सेव हो गई!");
+  await loadEnquiries();
+};
+
+card.appendChild(saveFeeBtn);
         document.getElementById("enquiries").appendChild(card);
       });
 
