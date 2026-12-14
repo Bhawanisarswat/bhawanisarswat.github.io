@@ -75,11 +75,9 @@
   <section id="courses" style="background:#eef3fc">
     <div class="wrap">
       <div class="section-head"><h2>हमारे कोर्स</h2><p>यहाँ अपने वास्तविक कोर्स, कक्षाएँ और विषय जोड़ें।</p></div>
-      <div class="courses">
-        <article class="card course-card"><div class="course-top">📖</div><div class="course-body"><span class="course-tag">कोर्स 01</span><h3>सामान्य अध्ययन</h3><p>विषय, पाठ्यक्रम और कक्षा की जानकारी जल्द उपलब्ध होगी।</p><a class="btn" href="#admission">जानकारी लें</a></div></article>
-        <article class="card course-card"><div class="course-top">💻</div><div class="course-body"><span class="course-tag">कोर्स 02</span><h3>कंप्यूटर शिक्षा</h3><p>कंप्यूटर सीखने और डिजिटल कौशल विकसित करने के लिए।</p><a class="btn" href="#admission">जानकारी लें</a></div></article>
-        <article class="card course-card"><div class="course-top">🗣️</div><div class="course-body"><span class="course-tag">कोर्स 03</span><h3>भाषा एवं कौशल</h3><p>भाषा, संवाद और व्यक्तिगत कौशल से जुड़ी पढ़ाई।</p><a class="btn" href="#admission">जानकारी लें</a></div></article>
-      </div>
+     <div class="courses" id="courses-list">
+  <p>कोर्स लोड हो रहे हैं...</p>
+</div>
     </div>
   </section>
   <section class="about" id="about">
@@ -109,13 +107,80 @@
   </section>
 </main>
 <footer><div class="wrap">© <span id="year"></span> विद्या सागर | Online Education Platform</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-  document.getElementById('year').textContent = new Date().getFullYear();
-  document.getElementById('enquiry').addEventListener('submit', function(e){
-    e.preventDefault();
-    document.getElementById('form-note').textContent = 'धन्यवाद! यह डेमो फॉर्म है। जानकारी अभी सेव नहीं हुई है; वेबसाइट के संचालक से सीधे संपर्क करें।';
-    this.reset();
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const SUPABASE_URL = "https://cdujqntiyxoozajgluof.supabase.co";
+const SUPABASE_KEY = "sb_publishable_R3bnDO_jaB77GdSYW5aKRw_BUnb2MJ1";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function loadCourses() {
+  const container = document.getElementById('courses-list');
+
+  const { data, error } = await supabaseClient
+    .from('courses')
+    .select('id, title, description, price')
+    .eq('is_published', true)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    container.textContent = 'कोर्स लोड नहीं हुए: ' + error.message;
+    return;
+  }
+
+  container.replaceChildren();
+
+  if (!data || data.length === 0) {
+    container.textContent = 'अभी कोई प्रकाशित कोर्स नहीं है।';
+    return;
+  }
+
+  data.forEach(course => {
+    const card = document.createElement('article');
+    card.className = 'card course-card';
+
+    const top = document.createElement('div');
+    top.className = 'course-top';
+    top.textContent = '📚';
+
+    const body = document.createElement('div');
+    body.className = 'course-body';
+
+    const tag = document.createElement('span');
+    tag.className = 'course-tag';
+    tag.textContent = 'ऑनलाइन कोर्स';
+
+    const title = document.createElement('h3');
+    title.textContent = course.title || 'कोर्स';
+
+    const desc = document.createElement('p');
+    desc.textContent = course.description || '';
+
+    const price = document.createElement('p');
+    price.textContent = 'फीस: ₹' + (course.price ?? 0);
+
+    body.append(tag, title, desc, price);
+    card.append(top, body);
+    container.append(card);
   });
+}
+
+loadCourses();
+
+document.getElementById('enquiry').addEventListener('submit', function(e) {
+  e.preventDefault();
+  document.getElementById('form-note').textContent =
+    'धन्यवाद! यह डेमो फॉर्म है। जानकारी अभी सेव नहीं हुई है।';
+  this.reset();
+});
 </script>
+
 </body>
 </html>
