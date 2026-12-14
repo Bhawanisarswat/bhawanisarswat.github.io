@@ -70,6 +70,12 @@
 
     <div id="dashboard">
       <h3>Student Enquiries</h3>
+      <select id="statusFilter">
+  <option value="All">सभी Enquiries</option>
+  <option value="New">New</option>
+  <option value="Contacted">Contacted</option>
+  <option value="Admission Done">Admission Done</option>
+</select>
       <div id="enquiries">लोड हो रहा है...</div>
       <button id="logoutBtn">Logout</button>
     </div>
@@ -100,8 +106,13 @@
       }
 
       document.getElementById("enquiries").innerHTML = "";
+const selectedStatus = document.getElementById("statusFilter").value;
 
-      data.forEach(item => {
+const filteredData = selectedStatus === "All"
+  ? data
+  : data.filter(item => (item.status || "New") === selectedStatus);
+
+filteredData.forEach(item => {
         const card = document.createElement("div");
         card.className = "entry";
 
@@ -170,7 +181,7 @@ card.appendChild(statusSelect);
         document.getElementById("enquiries").appendChild(card);
       });
 
-      if (!data.length) {
+     if (!filteredData.length) {
         document.getElementById("enquiries").textContent =
           "अभी कोई Enquiry नहीं है।";
       }
@@ -200,6 +211,7 @@ card.appendChild(statusSelect);
       }
 
       message.textContent = "";
+     
       await checkLogin();
     };
 
@@ -207,7 +219,9 @@ card.appendChild(statusSelect);
       await supabaseClient.auth.signOut();
       location.reload();
     };
-
+document.getElementById("statusFilter").addEventListener("change", () => {
+  loadEnquiries();
+});
     checkLogin();
   </script>
 </body>
