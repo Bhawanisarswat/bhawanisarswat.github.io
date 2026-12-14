@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>विद्या सागर | Admin Login</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #10213b;
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+    }
+    .box {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      width: min(340px, 85%);
+      text-align: center;
+    }
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 13px;
+      margin: 9px 0;
+      border-radius: 7px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #2457d6;
+      color: white;
+      border: 0;
+      cursor: pointer;
+    }
+    #dashboard { display: none; }
+    .entry {
+      text-align: left;
+      border: 1px solid #ddd;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+    }
+    #message { color: #c00; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>विद्या सागर Admin</h2>
+
+    <div id="login">
+      <input id="email" type="email" placeholder="Admin Email">
+      <input id="password" type="password" placeholder="Password">
+      <button id="loginBtn">Login करें</button>
+    </div>
+
+    <div id="dashboard">
+      <h3>Student Enquiries</h3>
+      <div id="enquiries">लोड हो रहा है...</div>
+      <button id="logoutBtn">Logout</button>
+    </div>
+
+    <p id="message"></p>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://cdujqntiyxoozajgluof.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_R3bnDO_jaB77GdSYW5aKRw_BUnb2MJ1";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const message = document.getElementById("message");
+
+    async function loadEnquiries() {
+      const { data, error } = await supabaseClient
+        .from("student_enquiries")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        message.textContent = "जानकारी नहीं मिली: " + error.message;
+        return;
+      }
+
+      document.getElementById("enquiries").innerHTML = "";
+
+      data.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "entry";
+
+        const details = [
+          "नाम: " + (item.student_name || ""),
+          "फोन: " + (item.phone || ""),
+          "कोर्स: " + (item.course || ""),
+          "शहर: " + (item.city || ""),
+          "मैसेज: " + (item.message || "")
+        ];
+
+        details.forEach(line => {
+          const p = document.createElement("p");
+          p.textContent = line;
+          card.appendChild(p);
+        });
+
+        document.getElementById("enquiries").appendChild(card);
+      });
+
+      if (!data.length) {
+        document.getElementById("enquiries").textContent =
+          "अभी कोई Enquiry नहीं है।";
+      }
+    }
+
+    async function checkLogin() {
+      const { data } = await supabaseClient.auth.getSession();
+
+      if (data.session) {
+        document.getElementById("login").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        await loadEnquiries();
+      }
+    }
+
+    document.getElementById("loginBtn").onclick = async () => {
+      message.textContent = "लॉगिन हो रहा है...";
+
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value
+      });
+
+      if (error) {
+        message.textContent = "Login Error: " + error.message;
+        return;
+      }
+
+      message.textContent = "";
+      await checkLogin();
+    };
+
+    document.getElementById("logoutBtn").onclick = async () => {
+      await supabaseClient.auth.signOut();
+      location.reload();
+    };
+
+    checkLogin();
+  </script>
+</body>
+</html>
