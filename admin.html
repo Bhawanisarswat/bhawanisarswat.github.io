@@ -201,6 +201,14 @@ const totalFee = courseFees[(item.course || "").trim().toLowerCase()] || 0;
 const paidFee = Number(item.paid_amount) || 0;
 const remainingFee = Math.max(0, totalFee - paidFee);
 
+  let feeStatus = "Pending";
+
+if (totalFee > 0 && paidFee >= totalFee) {
+  feeStatus = "Paid";
+} else if (paidFee > 0 && paidFee < totalFee) {
+  feeStatus = "Partial";
+}
+
 const details = [
   "नाम: " + (item.student_name || ""),
   "फोन: " + (item.phone || ""),
@@ -208,6 +216,7 @@ const details = [
   "कुल फीस: ₹" + totalFee,
   "जमा फीस: ₹" + paidFee,
   "बाकी फीस: ₹" + remainingFee,
+  "फीस स्थिति: " + feeStatus,
   "शहर: " + (item.city || ""),
   "मैसेज: " + (item.message || "")
 ];
