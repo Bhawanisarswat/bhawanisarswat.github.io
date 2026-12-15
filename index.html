@@ -473,12 +473,19 @@ async function loadPaymentCourses() {
 loadPaymentCourses();
 
 // UPI payment link
+
 function updateUPILink() {
   const amount = Number(document.getElementById("pay-amount").value);
   const link = document.getElementById("upi-pay-link");
+  const qrBox = document.getElementById("upi-qr");
+  const qrMessage = document.getElementById("qr-message");
+
+  qrBox.innerHTML = "";
+  qrMessage.textContent = "";
 
   if (!Number.isFinite(amount) || amount < 100) {
     link.href = "#";
+    qrMessage.textContent = "QR Code बनाने के लिए कम से कम ₹100 राशि लिखें।";
     return;
   }
 
@@ -490,12 +497,24 @@ function updateUPILink() {
     "&tn=" + encodeURIComponent("Vidya Sagar Course Fee");
 
   link.href = upiURL;
-  link.setAttribute("target", "_self");
-link.setAttribute("rel", "noopener");
+
+  if (typeof QRCode !== "undefined") {
+    new QRCode(qrBox, {
+      text: upiURL,
+      width: 220,
+      height: 220,
+      correctLevel: QRCode.CorrectLevel.M
+    });
+    qrMessage.textContent = "भुगतान राशि: ₹" + amount.toFixed(2);
+  } else {
+    qrMessage.textContent = "QR Code लोड नहीं हुआ। पेज रिफ्रेश करके देखें।";
+  }
 }
 
 document.getElementById("pay-amount")
   .addEventListener("input", updateUPILink);
+
+updateUPILink();
 
 // Save payment details
 document.getElementById("payment-form")
