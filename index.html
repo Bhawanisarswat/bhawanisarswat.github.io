@@ -51,8 +51,14 @@
 <header>
   <div class="wrap nav">
     <a class="brand" href="#"><span class="logo">वि</span><span>विद्या सागर<small style="display:block;font-size:10px;color:#738099;font-weight:600;letter-spacing:1px">ONLINE EDUCATION</small></span></a>
-    <nav><a href="#home">होम</a><a href="#courses">कोर्स</a><a href="#about">हमारे बारे में</a><a href="#admission">रजिस्ट्रेशन</a><a href="#contact">संपर्क</a></nav>
-    <a class="btn" href="#admission">अभी जुड़ें</a>
+<nav>
+  <a href="#home">होम</a>
+  <a href="#courses">कोर्स</a>
+  <a href="#about">हमारे बारे में</a>
+  <a href="#admission">रजिस्ट्रेशन</a>
+  <a href="#student-login">Student Login</a>
+  <a href="#contact">संपर्क</a>
+</nav>    <a class="btn" href="#admission">अभी जुड़ें</a>
   </div>
 </header>
 <main>
@@ -114,6 +120,57 @@
       <div class="card"><h3>विद्या सागर ऑनलाइन एजुकेशन</h3><p>हमारी वेबसाइट पर नए कोर्स, नोट्स, क्लास अपडेट और महत्वपूर्ण सूचनाएँ प्रकाशित की जा सकती हैं।</p><p class="note">प्रकाशित करने से पहले मोबाइल नंबर, ईमेल, पता और कोर्स की सही जानकारी भरें।</p></div>
     </div>
   </section>
+  
+<section id="student-login" style="background:#eaf1ff">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>विद्यार्थी लॉगिन</h2>
+      <p>अपना अकाउंट बनाएँ या पहले से बने अकाउंट में लॉगिन करें।</p>
+    </div>
+
+    <div class="card" style="max-width:500px;margin:auto">
+      <div id="register-box">
+        <h3>नया विद्यार्थी रजिस्ट्रेशन</h3>
+        <label>पूरा नाम</label>
+        <input id="reg-name" type="text" placeholder="अपना नाम">
+
+        <label>ईमेल</label>
+        <input id="reg-email" type="email" placeholder="अपना ईमेल">
+
+        <label>पासवर्ड</label>
+        <input id="reg-password" type="password" placeholder="कम से कम 6 अक्षर">
+
+        <button class="btn" style="margin-top:15px;width:100%" id="register-btn">
+          नया अकाउंट बनाएँ
+        </button>
+      </div>
+
+      <hr style="margin:25px 0;border:0;border-top:1px solid #ddd">
+
+      <div id="login-box">
+        <h3>पहले से अकाउंट है? लॉगिन करें</h3>
+        <label>ईमेल</label>
+        <input id="login-email" type="email" placeholder="अपना ईमेल">
+
+        <label>पासवर्ड</label>
+        <input id="login-password" type="password" placeholder="पासवर्ड">
+
+        <button class="btn" style="margin-top:15px;width:100%" id="login-btn">
+          लॉगिन करें
+        </button>
+      </div>
+
+      <div id="student-account" hidden>
+        <h3>आपका विद्यार्थी अकाउंट</h3>
+        <p id="student-email"></p>
+        <button class="btn" id="logout-btn">लॉगआउट</button>
+      </div>
+
+      <p id="auth-message" role="status" style="margin-top:15px"></p>
+    </div>
+  </div>
+</section>
+
 </main>
 <footer><div class="wrap">© <span id="year"></span> विद्या सागर | Online Education Platform</div></footer>
 
@@ -232,6 +289,99 @@ document.getElementById('enquiry').addEventListener('submit', async function(e) 
   note.textContent = 'धन्यवाद! आपकी जानकारी सफलतापूर्वक जमा हो गई है।';
   this.reset();
 });
+  
+// STUDENT REGISTRATION
+document.getElementById('register-btn').addEventListener('click', async function () {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const message = document.getElementById('auth-message');
+
+  if (!name || !email || password.length < 6) {
+    message.textContent = 'नाम, सही ईमेल और कम से कम 6 अक्षर का पासवर्ड भरें।';
+    return;
+  }
+
+  this.disabled = true;
+  message.textContent = 'अकाउंट बनाया जा रहा है...';
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: email,
+    password: password,
+    options: {
+      data: { full_name: name }
+    }
+  });
+
+  this.disabled = false;
+
+  if (error) {
+    message.textContent = 'रजिस्ट्रेशन नहीं हुआ: ' + error.message;
+    return;
+  }
+
+  message.textContent = data.session
+    ? 'अकाउंट बन गया! अब आप लॉगिन हैं।'
+    : 'अकाउंट बन गया! कृपया अपने ईमेल में आया Confirmation Link खोलें।';
+
+  updateStudentUI();
+});
+
+// STUDENT LOGIN
+document.getElementById('login-btn').addEventListener('click', async function () {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const message = document.getElementById('auth-message');
+
+  this.disabled = true;
+  message.textContent = 'लॉगिन हो रहा है...';
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  this.disabled = false;
+
+  if (error) {
+    message.textContent = 'लॉगिन नहीं हुआ: ' + error.message;
+    return;
+  }
+
+  message.textContent = 'लॉगिन सफल हुआ!';
+  updateStudentUI();
+});
+
+// LOGIN STATUS
+async function updateStudentUI() {
+  const { data } = await supabaseClient.auth.getUser();
+  const user = data.user;
+
+  document.getElementById('register-box').hidden = !!user;
+  document.getElementById('login-box').hidden = !!user;
+  document.getElementById('student-account').hidden = !user;
+
+  document.getElementById('student-email').textContent =
+    user ? 'ईमेल: ' + user.email : '';
+}
+
+// LOGOUT
+document.getElementById('logout-btn').addEventListener('click', async function () {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    document.getElementById('auth-message').textContent =
+      'Logout नहीं हुआ: ' + error.message;
+    return;
+  }
+
+  document.getElementById('auth-message').textContent = 'आप लॉगआउट हो गए हैं।';
+  updateStudentUI();
+});
+
+// CHECK EXISTING LOGIN
+updateStudentUI();
+
 
 </script>
 
