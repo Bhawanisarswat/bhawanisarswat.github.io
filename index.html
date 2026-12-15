@@ -554,6 +554,9 @@ document.getElementById("payment-form")
       if (userError) throw userError;
 
       const user = userData.user;
+      if (courseTitle === "Computer Basic Course" && !user) {
+  throw new Error("Computer PDF की फीस जमा करने से पहले Student Login करें।");
+}
 
       const paymentData = {
         user_id: user ? user.id : null,
@@ -583,10 +586,88 @@ document.getElementById("payment-form")
       button.disabled = false;
     }
   });
+  
+// UNLOCK COMPUTER PDF
+document.getElementById("unlockComputerPdf").addEventListener("click", async function () {
+  const message = document.getElementById("pdfMessage");
+  const button = this;
+
+  const pdfWindow = window.open("about:blank", "_blank");
+
+  button.disabled = true;
+  message.textContent = "आपकी फीस की जाँच हो रही है...";
+
+  try {
+    const { data: userData, error: userError } =
+      await supabaseClient.auth.getUser();
+
+    if (userError || !userData.user) {
+      if (pdfWindow) pdfWindow.close();
+      message.textContent = "पूरी PDF खोलने के लिए पहले Student Login करें।";
+      document.getElementById("student-login").scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+
+    const { data, error } =
+      await supabaseClient.functions.invoke("get-computer-pdf");
+
+    if (error) throw error;
+    if (!data || !data.url) {
+      throw new Error(data?.error || "PDF लिंक नहीं मिला।");
+    }
+
+    if (pdfWindow) {
+      pdfWindow.location.href = data.url;
+    } else {
+      window.location.href = data.url;
+    }
+
+    message.textContent = "आपकी PDF खुल रही है।";
+
+  } catch (error) {
+    if (pdfWindow) pdfWindow.close();
+
+    message.textContent =
+      error.message || "फीस Approved नहीं है या PDF नहीं खुल पाई।";
+
+    if (error.message && error.message.includes("Payment not approved")) {
+      message.textContent = "आपकी फीस अभी Admin द्वारा Approved नहीं हुई है।";
+    }
+  } finally {
+    button.disabled = false;
+  }
+});
+
 
 
 
 </script>
+  
+
+<!-- Computer PDF Section -->
+<section id="computer-pdf" style="max-width:900px;margin:40px auto;padding:25px;background:#f5f7ff;border-radius:15px;">
+  <h2>कंप्यूटर की बेसिक बातें</h2>
+  <p>अध्याय 1: कंप्यूटर की बेसिक बातें</p>
+
+  <div style="background:white;padding:20px;border-radius:10px;">
+    <h3>मुफ्त Preview – पहली 10 लाइनें</h3>
+    <p>1.1 कंप्यूटर का परिचय (Introduction to Computer)</p>
+    <p>1. कंप्यूटर क्या है?</p>
+    <p>कंप्यूटर एक इलेक्ट्रॉनिक मशीन है, जिसका उपयोग डेटा को प्राप्त करने, उसे प्रोसेस करने और उपयोगी जानकारी देने के लिए किया जाता है।</p>
+    <p>यह दिए गए निर्देशों के अनुसार काम करता है और बहुत कम समय में बड़ी-बड़ी गणनाएं कर सकता है।</p>
+    <p>कंप्यूटर का उपयोग आज लगभग हर क्षेत्र में किया जा रहा है।</p>
+    <p>जैसे – स्कूल, कॉलेज, बैंक, रेलवे स्टेशन, अस्पताल, ऑफिस, दुकान और घर आदि।</p>
+  </div>
+
+  <div style="margin-top:20px;padding:20px;background:white;border-radius:10px;text-align:center;">
+    <h3>🔒 पूरी PDF पढ़ने के लिए</h3>
+    <p>फीस जमा करें। Admin की मंजूरी के बाद पूरी PDF खुलेगी।</p>
+    <button class="btn" id="unlockComputerPdf" type="button">पूरी PDF खोलें</button>
+    <p id="pdfMessage" role="status"></p>
+  </div>
+</section>
+<!-- End Computer PDF Section -->
+
 
 </body>
 </html>
