@@ -124,6 +124,36 @@
   <option value="Admission Done">Admission Done</option>
 </select>
       <div id="enquiries">लोड हो रहा है...</div>
+      
+<hr style="margin:25px 0">
+<h3>Student Payments</h3>
+
+<div class="stats-container">
+  <div class="stat-card">
+    <h2 id="paymentTotal">0</h2>
+    <p>Total Payments</p>
+  </div>
+  <div class="stat-card">
+    <h2 id="paymentPending">0</h2>
+    <p>Pending</p>
+  </div>
+  <div class="stat-card">
+    <h2 id="paymentApproved">0</h2>
+    <p>Approved</p>
+  </div>
+</div>
+
+<select id="paymentFilter">
+  <option value="All">सभी Payments</option>
+  <option value="pending">Pending</option>
+  <option value="approved">Approved</option>
+  <option value="rejected">Rejected</option>
+</select>
+
+<div id="payments">Payments लोड हो रही हैं...</div>
+
+<button id="exportPaymentsBtn">📥 Payments Excel डाउनलोड करें</button>
+
       <button id="exportBtn">📥 Download Excel</button>
       <button id="logoutBtn">Logout</button>
     </div>
@@ -327,16 +357,194 @@ card.appendChild(saveFeeBtn);
           "अभी कोई Enquiry नहीं है।";
       }
     }
+    
+let allPayments = [];
 
-    async function checkLogin() {
-      const { data } = await supabaseClient.auth.getSession();
+async function loadPayments() {
+  const container = document.getElementById("payments");
+  container.textContent = "Payments लोड हो रही हैं...";
 
-      if (data.session) {
-        document.getElementById("login").style.display = "none";
-        document.getElementById("dashboard").style.display = "block";
-        await loadEnquiries();
-      }
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user ||
+      userData.user.email?.toLowerCase() !== "bhawanisarswat2009@gmail.com") {
+    container.textContent = "आपको Payments देखने की अनुमति नहीं है।";
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("student_payments")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Payments नहीं मिलीं: " + error.message;
+    return;
+  }
+
+  allPayments = data || [];
+
+  document.getElementById("paymentTotal").textContent =
+    allPayments.length;
+
+  document.getElementById("paymentPending").textContent =
+    allPayments.filter(p => p.status === "pending").length;
+
+  document.getElementById("paymentApproved").textContent =
+    allPayments.filter(p => p.status === "approved").length;
+
+  container.replaceChildren();
+
+  const filter = document.getElementById("paymentFilter").value;
+  const filtered = filter === "All"
+    ? allPayments
+    : allPayments.filter(p => p.status === filter);
+
+  if (!filtered.length) {
+    container.textContent = "अभी कोई Payment Request नहीं है।";
+    return;
+  }
+
+  filtered.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "entry";
+
+    const details = [
+      "विद्यार्थी: " + (item.student_name || ""),
+      "कोर्स: " + (item.course_title || ""),
+      "राशि: ₹" + item.amount,
+      "UTR / Transaction ID: " + (item.transaction_id || ""),
+      "स्थिति: " + (item.status || "pending"),
+      "तारीख: " + (item.created_at
+        ? new Date(item.created_at).toLocaleString("hi-IN")
+        : "")
+    ];
+
+    details.forEach(line => {
+      const p = document.createElement("p");
+      p.textContent = line;
+      card.appendChild(p);
+    });
+
+    if (item.status === "pending") {
+      const approveBtn = document.createElement("button");
+      approveBtn.textContent = "Approve";
+      approveBtn.style.background = "green";
+
+      approveBtn.onclick = async () => {
+        if (!confirm(
+          "क्या आपने बैंक/UPI रिकॉर्ड में यह भुगतान जाँच लिया है? जाँच के बाद ही Approve करें।"
+        )) return;
+
+        approveBtn.disabled = true;
+
+        const { error } = await supabaseClient
+          .from("student_payments")
+          .update({ status: "approved" })
+          .eq("id", item.id)
+          .eq("status", "pending");
+
+        if (error) {
+          alert("Approve नहीं हुआ: " + error.message);
+          approveBtn.disabled = false;
+          return;
+        }
+
+        alert("Payment Approved हो गई।");
+        await loadPayments();
+      };
+
+      const rejectBtn = document.createElement("button");
+      rejectBtn.textContent = "Reject";
+      rejectBtn.style.background = "red";
+
+      rejectBtn.onclick = async () => {
+        if (!confirm("क्या आप इस Payment Request को Reject करना चाहते हैं?")) return;
+
+        rejectBtn.disabled = true;
+
+        const { error } = await supabaseClient
+          .from("student_payments")
+          .update({ status: "rejected" })
+          .eq("id", item.id)
+          .eq("status", "pending");
+
+        if (error) {
+          alert("Reject नहीं हुआ: " + error.message);
+          rejectBtn.disabled = false;
+          return;
+        }
+
+        alert("Payment Reject हो गई।");
+        await loadPayments();
+      };
+
+      card.append(approveBtn, rejectBtn);
     }
+
+    container.appendChild(card);
+  });
+}
+
+// Payment filter
+document.getElementById("paymentFilter")
+  .addEventListener("change", loadPayments);
+
+// Payment Excel export
+document.getElementById("exportPaymentsBtn").onclick = () => {
+  if (!allPayments.length) {
+    alert("डाउनलोड करने के लिए कोई Payment नहीं है।");
+    return;
+  }
+
+  const rows = allPayments.map(item => ({
+    "विद्यार्थी": item.student_name || "",
+    "कोर्स": item.course_title || "",
+    "राशि": item.amount,
+    "UTR": item.transaction_id || "",
+    "स्थिति": item.status || "pending",
+    "तारीख": item.created_at
+      ? new Date(item.created_at).toLocaleString("hi-IN")
+      : ""
+  }));
+
+  const worksheet = XLSX.utils.json_to_sheet(rows);
+  const workbook = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    workbook,
+    worksheet,
+    "Student Payments"
+  );
+
+  XLSX.writeFile(workbook, "Vidya-Sagar-Payments.xlsx");
+};
+
+
+   async function checkLogin() {
+  const { data } = await supabaseClient.auth.getSession();
+  const session = data.session;
+
+  if (session) {
+    if (
+      session.user.email?.toLowerCase() !==
+      "bhawanisarswat2009@gmail.com"
+    ) {
+      await supabaseClient.auth.signOut();
+      document.getElementById("login").style.display = "block";
+      document.getElementById("dashboard").style.display = "none";
+      message.textContent = "यह Email Admin के लिए अधिकृत नहीं है।";
+      return;
+    }
+
+    document.getElementById("login").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+
+    await loadEnquiries();
+    await loadPayments();
+  }
+}
 
     document.getElementById("loginBtn").onclick = async () => {
       message.textContent = "लॉगिन हो रहा है...";
