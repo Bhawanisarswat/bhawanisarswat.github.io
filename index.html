@@ -206,6 +206,14 @@
             <span>📱 UPI ऐप से भुगतान करें</span>
           </a>
           <p class="note">इस बटन से UPI ऐप खोलें। उपलब्ध ऐप में PhonePe, Paytm या Google Pay चुनें।</p>
+          <div style="text-align:center;margin-top:20px">
+  <h3>QR Code से भुगतान करें</h3>
+  <div id="upi-qr"
+       style="display:flex;justify-content:center;margin:15px auto">
+  </div>
+  <p class="note">मोबाइल से QR Code स्कैन करके भुगतान करें।</p>
+  <p id="qr-message" class="note"></p>
+</div>
         </div>
 
         <div>
@@ -223,6 +231,7 @@
 </main>
 
 <footer><div class="wrap">© <span id="year"></span> विद्या सागर | Online Education Platform</div></footer>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -481,6 +490,8 @@ function updateUPILink() {
     "&tn=" + encodeURIComponent("Vidya Sagar Course Fee");
 
   link.href = upiURL;
+  link.setAttribute("target", "_self");
+link.setAttribute("rel", "noopener");
 }
 
 document.getElementById("pay-amount")
