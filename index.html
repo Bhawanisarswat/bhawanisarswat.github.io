@@ -2,7 +2,6 @@
 <html lang="hi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
  <meta name="description" content="विद्या सागर ऑनलाइन एजुकेशन प्लेटफॉर्म पर ऑनलाइन कोर्स, कंप्यूटर शिक्षा, प्रतियोगी परीक्षा की तैयारी और उपयोगी शैक्षणिक जानकारी प्राप्त करें।">
 
 <meta name="keywords" content="विद्या सागर, Vidya Sagar, ऑनलाइन शिक्षा, ऑनलाइन कोर्स, कंप्यूटर कोर्स, प्रतियोगी परीक्षा, शिक्षा">
@@ -57,6 +56,7 @@
   <a href="#about">हमारे बारे में</a>
   <a href="#admission">रजिस्ट्रेशन</a>
   <a href="#student-login">Student Login</a>
+  <a href="#payment">ऑनलाइन पेमेंट</a>
   <a href="#contact">संपर्क</a>
 </nav>    <a class="btn" href="#admission">अभी जुड़ें</a>
   </div>
@@ -171,7 +171,57 @@
   </div>
 </section>
 
+<section id="payment" style="background:#f7f9fd">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>ऑनलाइन फीस भुगतान</h2>
+      <p>लॉगिन करके या बिना लॉगिन किए अपनी फीस जमा करें।</p>
+    </div>
+
+    <div class="card" style="max-width:600px;margin:auto">
+      <form id="payment-form" style="display:grid;grid-template-columns:1fr;gap:14px">
+
+        <div>
+          <label for="pay-name">विद्यार्थी का नाम</label>
+          <input id="pay-name" required placeholder="अपना पूरा नाम">
+        </div>
+
+        <div>
+          <label for="pay-course">कोर्स चुनें</label>
+          <select id="pay-course" required>
+            <option value="">कोर्स चुनें</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="pay-amount">भुगतान राशि (न्यूनतम ₹100)</label>
+          <input id="pay-amount" type="number" min="100" step="1"
+                 required placeholder="राशि लिखें">
+        </div>
+
+        <div>
+          <label>भुगतान का तरीका</label>
+          <a id="upi-pay-link" class="btn" href="#"
+             style="display:block;text-align:center;margin-top:8px">
+            <span>📱 UPI ऐप से भुगतान करें</span>
+          </a>
+          <p class="note">इस बटन से UPI ऐप खोलें। उपलब्ध ऐप में PhonePe, Paytm या Google Pay चुनें।</p>
+        </div>
+
+        <div>
+          <label for="pay-transaction">Transaction ID / UTR नंबर</label>
+          <input id="pay-transaction" required
+                 placeholder="भुगतान के बाद UTR नंबर लिखें">
+        </div>
+
+        <button class="btn" type="submit">पेमेंट की जानकारी जमा करें</button>
+        <p id="payment-message" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
 </main>
+
 <footer><div class="wrap">© <span id="year"></span> विद्या सागर | Online Education Platform</div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -382,6 +432,127 @@ document.getElementById('logout-btn').addEventListener('click', async function (
 
 // CHECK EXISTING LOGIN
 updateStudentUI();
+  
+// PAYMENT SYSTEM
+const UPI_ID = "7850037243-ma31@ybl";
+
+// Payment course list
+async function loadPaymentCourses() {
+  const select = document.getElementById("pay-course");
+
+  const { data, error } = await supabaseClient
+    .from("courses")
+    .select("title")
+    .eq("is_published", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    select.innerHTML = '<option value="">कोर्स लोड नहीं हुए</option>';
+    return;
+  }
+
+  select.innerHTML = '<option value="">कोर्स चुनें</option>';
+
+  (data || []).forEach(course => {
+    const option = document.createElement("option");
+    option.value = course.title;
+    option.textContent = course.title;
+    select.appendChild(option);
+  });
+}
+
+loadPaymentCourses();
+
+// UPI payment link
+function updateUPILink() {
+  const amount = Number(document.getElementById("pay-amount").value);
+  const link = document.getElementById("upi-pay-link");
+
+  if (!Number.isFinite(amount) || amount < 100) {
+    link.href = "#";
+    return;
+  }
+
+  const upiURL =
+    "upi://pay?pa=" + encodeURIComponent(UPI_ID) +
+    "&pn=" + encodeURIComponent("Vidya Sagar") +
+    "&am=" + encodeURIComponent(amount.toFixed(2)) +
+    "&cu=INR" +
+    "&tn=" + encodeURIComponent("Vidya Sagar Course Fee");
+
+  link.href = upiURL;
+}
+
+document.getElementById("pay-amount")
+  .addEventListener("input", updateUPILink);
+
+// Save payment details
+document.getElementById("payment-form")
+  .addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const message = document.getElementById("payment-message");
+    const button = this.querySelector('button[type="submit"]');
+
+    const studentName =
+      document.getElementById("pay-name").value.trim();
+
+    const courseTitle =
+      document.getElementById("pay-course").value;
+
+    const amount =
+      Number(document.getElementById("pay-amount").value);
+
+    const transactionId =
+      document.getElementById("pay-transaction").value.trim();
+
+    if (!studentName || !courseTitle || !transactionId ||
+        !Number.isFinite(amount) || amount < 100) {
+      message.textContent =
+        "सभी जानकारी भरें। न्यूनतम राशि ₹100 है।";
+      return;
+    }
+
+    button.disabled = true;
+    message.textContent = "जानकारी जमा हो रही है...";
+
+    try {
+      const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
+
+      if (userError) throw userError;
+
+      const user = userData.user;
+
+      const paymentData = {
+        user_id: user ? user.id : null,
+        student_name: studentName,
+        course_title: courseTitle,
+        amount: amount,
+        transaction_id: transactionId,
+        status: "pending"
+      };
+
+      const { error } = await supabaseClient
+        .from("student_payments")
+        .insert([paymentData]);
+
+      if (error) throw error;
+
+      message.textContent =
+        "आपकी पेमेंट जानकारी जमा हो गई है। भुगतान की जाँच के बाद स्थिति अपडेट होगी।";
+
+      this.reset();
+      updateUPILink();
+
+    } catch (error) {
+      message.textContent =
+        "पेमेंट जानकारी जमा नहीं हुई: " + error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
 
 
 </script>
