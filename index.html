@@ -44,6 +44,238 @@
     .note{font-size:12px;color:#77849a;margin-top:8px}
     @media(max-width:800px){nav{gap:12px;font-size:12px}.hero-grid,.about-grid,.contact-grid{grid-template-columns:1fr}.features,.courses{grid-template-columns:1fr 1fr}}
     @media(max-width:560px){.nav{padding:12px 0;align-items:flex-start;flex-direction:column}.nav nav{width:100%;overflow:auto;padding-bottom:5px}.nav>.btn{display:none}.hero{padding:58px 0}.features,.courses{grid-template-columns:1fr}section{padding:52px 0}form{grid-template-columns:1fr}.full{grid-column:auto}}
+    
+    /* ===== VIDYA SAGAR NEW DESIGN ===== */
+
+:root {
+  --navy: #08275f;
+  --blue: #0866e9;
+  --sky: #eaf3ff;
+  --gold: #ffca28;
+  --ink: #102b59;
+  --muted: #667895;
+  --paper: #f5f9ff;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Noto Sans Devanagari", Arial, sans-serif;
+}
+
+header {
+  background: rgba(255,255,255,.97);
+  border-bottom: 1px solid #e4edff;
+  box-shadow: 0 5px 25px #08275f12;
+}
+
+.nav {
+  min-height: 82px;
+}
+
+.brand {
+  font-size: 25px;
+  color: var(--navy);
+}
+
+.logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#0875ff,#073b9b);
+  box-shadow: 0 5px 15px #0866e944;
+}
+
+nav {
+  gap: 19px;
+  font-weight: 700;
+}
+
+nav a:hover {
+  color: var(--blue);
+}
+
+.btn {
+  background: linear-gradient(135deg,#0875ff,#0649c8);
+  border-radius: 30px;
+  padding: 12px 23px;
+  box-shadow: 0 5px 14px #0866e925;
+  transition: .25s;
+}
+
+.btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px #0866e944;
+}
+
+.hero {
+  background:
+    radial-gradient(circle at 80% 20%,#1688ff 0,transparent 35%),
+    linear-gradient(120deg,#061d50,#0758c9);
+  padding: 95px 0;
+  min-height: 480px;
+}
+
+.hero h1 {
+  font-size: clamp(36px,5vw,58px);
+  font-weight: 900;
+}
+
+.hero p {
+  font-size: 19px;
+  line-height: 1.9;
+}
+
+.hero-card {
+  background: #ffffff18;
+  border: 1px solid #ffffff55;
+  border-radius: 28px;
+  padding: 38px;
+  box-shadow: 0 15px 40px #001b5033;
+}
+
+.hero-card .big {
+  font-size: 75px;
+}
+
+.hero .btn {
+  background: var(--gold);
+  color: #08275f;
+}
+
+.hero .btn.light {
+  background: transparent;
+  color: white;
+  border: 2px solid white;
+}
+
+section {
+  padding: 75px 0;
+}
+
+.section-head h2 {
+  color: var(--navy);
+  font-size: 36px;
+  font-weight: 900;
+}
+
+.section-head p {
+  font-size: 17px;
+}
+
+.features {
+  gap: 22px;
+}
+
+.card {
+  border: 1px solid #e0eaff;
+  border-radius: 22px;
+  box-shadow: 0 8px 25px #12366b0c;
+  transition: .25s;
+}
+
+.features .card:hover,
+.course-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 15px 30px #12366b18;
+}
+
+.ico {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: #e7f1ff;
+}
+
+.courses {
+  gap: 24px;
+}
+
+.course-card {
+  border-radius: 22px;
+  transition: .25s;
+}
+
+.course-top {
+  height: 125px;
+  background: linear-gradient(135deg,#d9e8ff,#a7c7ff);
+}
+
+.course-body {
+  padding: 25px;
+}
+
+.course-body h3 {
+  font-size: 20px;
+  color: var(--navy);
+}
+
+.course-body p {
+  line-height: 1.8;
+}
+
+.course-body .btn {
+  margin: 8px 5px 5px 0;
+}
+
+.about {
+  background: linear-gradient(120deg,#fff,#eaf3ff);
+}
+
+.about-panel {
+  border-radius: 30px;
+  box-shadow: 0 10px 30px #12366b12;
+}
+
+.contact-info {
+  background: linear-gradient(135deg,#08275f,#0758c9);
+  border-radius: 24px;
+}
+
+form {
+  border-radius: 22px;
+  box-shadow: 0 8px 25px #12366b0c;
+}
+
+input, select, textarea {
+  border: 1px solid #d7e4f7;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid #8ab8ff;
+  border-color: var(--blue);
+}
+
+footer {
+  background: #061a40;
+  padding: 32px 0;
+}
+
+@media(max-width:800px) {
+  .hero {
+    padding: 60px 0;
+  }
+
+  .hero-grid {
+    gap: 25px;
+  }
+}
+
+@media(max-width:560px) {
+  .hero h1 {
+    font-size: 36px;
+  }
+
+  .section-head h2 {
+    font-size: 28px;
+  }
+
+  .nav {
+    min-height: auto;
+  }
+}
   </style>
 </head>
 <body>
