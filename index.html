@@ -328,6 +328,168 @@ footer {
   }
 }
 
+/* PREMIUM CONTACT DESIGN */
+
+.premium-contact {
+  padding: 85px 0;
+  background: linear-gradient(135deg,#f4f8ff,#ffffff,#eaf2ff);
+  position: relative;
+  overflow: hidden;
+}
+
+.contact-heading {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 45px;
+}
+
+.contact-heading span {
+  display: inline-block;
+  background: #08275f;
+  color: #ffca28;
+  padding: 9px 24px;
+  border-radius: 30px;
+  font-weight: 800;
+}
+
+.contact-heading h2 {
+  font-size: 45px;
+  color: #08275f;
+  margin: 18px 0 8px;
+}
+
+.contact-heading p {
+  color: #667895;
+  font-size: 17px;
+}
+
+.premium-contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 30px;
+  align-items: stretch;
+}
+
+.contact-details {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: white;
+  padding: 24px;
+  border: 1px solid #dce7f8;
+  border-radius: 20px;
+  box-shadow: 0 8px 25px #08275f10;
+  transition: .25s;
+}
+
+.contact-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 30px #08275f20;
+}
+
+.contact-icon {
+  min-width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#08275f,#0875ff);
+  color: #ffca28;
+  display: grid;
+  place-items: center;
+  font-size: 29px;
+}
+
+.contact-item h3 {
+  color: #08275f;
+  margin: 0 0 5px;
+}
+
+.contact-item p {
+  color: #667895;
+  margin: 3px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.contact-item a {
+  color: #0866e9;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.contact-message {
+  background: linear-gradient(145deg,#061a40,#0758c9);
+  color: white;
+  padding: 45px;
+  border: 4px solid #ffca28;
+  border-radius: 27px;
+  box-shadow: 0 15px 35px #08275f25;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.message-icon {
+  color: #ffca28;
+  font-size: 55px;
+}
+
+.contact-message h2 {
+  font-size: 35px;
+  margin: 8px 0;
+}
+
+.contact-message p {
+  color: #e0eaff;
+  margin-bottom: 25px;
+}
+
+.contact-gold-btn,
+.contact-call-btn {
+  display: block;
+  text-align: center;
+  padding: 15px;
+  border-radius: 30px;
+  font-weight: 800;
+  margin-top: 14px;
+}
+
+.contact-gold-btn {
+  background: #ffca28;
+  color: #08275f;
+}
+
+.contact-call-btn {
+  border: 2px solid white;
+  color: white;
+}
+
+.contact-tagline {
+  text-align: center;
+  color: #08275f;
+  font-size: 22px;
+  font-weight: 800;
+  margin-top: 45px;
+}
+
+@media(max-width:800px) {
+  .premium-contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-message {
+    padding: 30px;
+  }
+
+  .contact-heading h2 {
+    font-size: 34px;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -536,24 +698,70 @@ footer {
 </section>
 <!-- End Computer PDF Section -->
   
-<section id="contact" style="background:#eef3fc">
+<section id="contact" class="premium-contact">
   <div class="wrap">
-    <div class="section-head">
-      <h2>संपर्क करें</h2>
-      <p>कोर्स, एडमिशन या अन्य जानकारी के लिए हमसे संपर्क करें।</p>
+    <div class="contact-heading">
+      <span>✉ संपर्क करें</span>
+      <h2>हमसे जुड़ें</h2>
+      <p>यदि आपके कोई प्रश्न, सुझाव या सहायता की आवश्यकता है, तो हमसे संपर्क करें। हम आपकी सहायता के लिए सदैव तत्पर हैं।</p>
     </div>
 
-    <div class="card">
-      <p>📞 <strong>मोबाइल:</strong>
-        <a href="tel:7850037243">7850037243</a>
-      </p>
-      <p>✉️ <strong>ईमेल:</strong>
-        <a href="mailto:bhawanisarswat2009@gmail.com">bhawanisarswat2009@gmail.com</a>
-      </p>
-      <p>📍 <strong>पता:</strong> लूणकरणसर, बीकानेर, राजस्थान</p>
+    <div class="premium-contact-grid">
+      <div class="contact-details">
+
+        <div class="contact-item">
+          <div class="contact-icon">☎</div>
+          <div>
+            <h3>मोबाइल नंबर</h3>
+            <a href="tel:7850037243">7850037243</a>
+            <p>हमसे सीधे बात करें।</p>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-icon">✉</div>
+          <div>
+            <h3>ईमेल आईडी</h3>
+            <a href="mailto:bhawanisarswat2009@gmail.com">
+              bhawanisarswat2009@gmail.com
+            </a>
+            <p>अपना संदेश ईमेल करें।</p>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-icon">⌖</div>
+          <div>
+            <h3>हमारा पता</h3>
+            <p>लूणकरणसर, बीकानेर, राजस्थान</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="contact-message">
+        <div class="message-icon">➤</div>
+        <h2>संदेश भेजें</h2>
+        <p>हमसे संपर्क करने के लिए नीचे दिए गए विकल्प का उपयोग करें।</p>
+
+        <a class="contact-gold-btn"
+           href="mailto:bhawanisarswat2009@gmail.com">
+          ✉ ईमेल द्वारा संपर्क करें
+        </a>
+
+        <a class="contact-call-btn" href="tel:7850037243">
+          ☎ अभी कॉल करें
+        </a>
+      </div>
+    </div>
+
+    <div class="contact-tagline">
+      विद्या सागर – शिक्षा का उज्ज्वल पथ
     </div>
   </div>
 </section>
+
+ 
 
  
 
