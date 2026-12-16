@@ -229,6 +229,29 @@
     </div>
   </div>
 </section>
+  <!-- Computer PDF Section -->
+<section id="computer-pdf" style="max-width:900px;margin:40px auto;padding:25px;background:#f5f7ff;border-radius:15px;">
+  <h2>कंप्यूटर की बेसिक बातें</h2>
+  <p>अध्याय 1: कंप्यूटर की बेसिक बातें</p>
+
+  <div style="background:white;padding:20px;border-radius:10px;">
+    <h3>मुफ्त Preview – पहली 10 लाइनें</h3>
+    <p>1.1 कंप्यूटर का परिचय (Introduction to Computer)</p>
+    <p>1. कंप्यूटर क्या है?</p>
+    <p>कंप्यूटर एक इलेक्ट्रॉनिक मशीन है, जिसका उपयोग डेटा को प्राप्त करने, उसे प्रोसेस करने और उपयोगी जानकारी देने के लिए किया जाता है।</p>
+    <p>यह दिए गए निर्देशों के अनुसार काम करता है और बहुत कम समय में बड़ी-बड़ी गणनाएं कर सकता है।</p>
+    <p>कंप्यूटर का उपयोग आज लगभग हर क्षेत्र में किया जा रहा है।</p>
+    <p>जैसे – स्कूल, कॉलेज, बैंक, रेलवे स्टेशन, अस्पताल, ऑफिस, दुकान और घर आदि।</p>
+  </div>
+
+  <div style="margin-top:20px;padding:20px;background:white;border-radius:10px;text-align:center;">
+    <h3>🔒 पूरी PDF पढ़ने के लिए</h3>
+    <p>फीस जमा करें। Admin की मंजूरी के बाद पूरी PDF खुलेगी।</p>
+    <button class="btn" id="unlockComputerPdf" type="button">पूरी PDF खोलें</button>
+    <p id="pdfMessage" role="status"></p>
+  </div>
+</section>
+<!-- End Computer PDF Section -->
 </main>
 
 <footer><div class="wrap">© <span id="year"></span> विद्या सागर | Online Education Platform</div></footer>
@@ -305,13 +328,93 @@ courseSelect.appendChild(defaultOption);
     const price = document.createElement('p');
     price.textContent = 'फीस: ₹' + (course.price ?? 0);
 
-    body.append(tag, title, desc, price);
+
+body.append(tag, title, desc, price);
+
+if (course.title === "Class 12th Geography PDF") {
+  const freeLink = document.createElement("a");
+  freeLink.href = "Geography1.pdf";
+  freeLink.target = "_blank";
+  freeLink.rel = "noopener";
+  freeLink.className = "btn";
+  freeLink.textContent = "Geography PDF 1 – FREE";
+
+  const pdf2Button = document.createElement("button");
+  pdf2Button.type = "button";
+  pdf2Button.className = "btn";
+  pdf2Button.textContent = "🔒 Geography PDF 2";
+  pdf2Button.addEventListener("click", () => openGeographyPdf("pdf2"));
+
+  const pdf3Button = document.createElement("button");
+  pdf3Button.type = "button";
+  pdf3Button.className = "btn";
+  pdf3Button.textContent = "🔒 Geography PDF 3";
+  pdf3Button.addEventListener("click", () => openGeographyPdf("pdf3"));
+
+  const paymentButton = document.createElement("button");
+  paymentButton.type = "button";
+  paymentButton.className = "btn";
+  paymentButton.textContent = "₹200 फीस जमा करें";
+  paymentButton.addEventListener("click", () => {
+    document.getElementById("pay-course").value = course.title;
+    document.getElementById("pay-amount").value = "200";
+    document.getElementById("pay-amount").readOnly = true;
+    updateUPILink();
+    document.getElementById("payment").scrollIntoView({ behavior: "smooth" });
+  });
+
+  const actions = document.createElement("div");
+  actions.style.cssText = "display:flex;flex-wrap:wrap;gap:10px;margin-top:15px";
+
+  actions.append(freeLink, pdf2Button, pdf3Button, paymentButton);
+  body.append(actions);
+}
     card.append(top, body);
     container.append(card);
   });
 }
 
 loadCourses();
+  
+async function openGeographyPdf(pdfKey) {
+  const pdfWindow = window.open("about:blank", "_blank");
+
+  try {
+    const { data: userData, error: userError } =
+      await supabaseClient.auth.getUser();
+
+    if (userError || !userData.user) {
+      if (pdfWindow) pdfWindow.close();
+
+      alert("पहले Student Login करें।");
+
+      document.getElementById("student-login")
+        .scrollIntoView({ behavior: "smooth" });
+
+      return;
+    }
+
+    const { data, error } =
+      await supabaseClient.functions.invoke("get-geography-pdf");
+
+    if (error) throw error;
+
+    if (!data || !data[pdfKey]) {
+      throw new Error(data?.error || "PDF लिंक नहीं मिला।");
+    }
+
+    if (pdfWindow) {
+      pdfWindow.location.href = data[pdfKey];
+    } else {
+      window.location.href = data[pdfKey];
+    }
+
+  } catch (error) {
+    if (pdfWindow) pdfWindow.close();
+    alert("PDF नहीं खुली: " + error.message);
+  }
+}
+
 
 
 document.getElementById('enquiry').addEventListener('submit', async function(e) {
@@ -472,6 +575,18 @@ async function loadPaymentCourses() {
 }
 
 loadPaymentCourses();
+  document.getElementById("pay-course").addEventListener("change", function () {
+  const amountInput = document.getElementById("pay-amount");
+
+  if (this.value === "Class 12th Geography PDF") {
+    amountInput.value = "200";
+    amountInput.readOnly = true;
+  } else {
+    amountInput.readOnly = false;
+  }
+
+  updateUPILink();
+});
 
 // UPI payment link
 
@@ -553,10 +668,23 @@ document.getElementById("payment-form")
 
       if (userError) throw userError;
 
-      const user = userData.user;
-      if (courseTitle === "Computer Basic Course" && !user) {
-  throw new Error("Computer PDF की फीस जमा करने से पहले Student Login करें।");
+    
+const user = userData.user;
+
+if (
+  (courseTitle === "Computer Basic Course" ||
+   courseTitle === "Class 12th Geography PDF") && !user
+) {
+  throw new Error("फीस जमा करने से पहले Student Login करें।");
 }
+
+if (
+  courseTitle === "Class 12th Geography PDF" &&
+  amount !== 200
+) {
+  throw new Error("Geography PDF की फीस ₹200 है।");
+}
+
 
       const paymentData = {
         user_id: user ? user.id : null,
@@ -644,44 +772,8 @@ document.getElementById("unlockComputerPdf").addEventListener("click", async fun
 </script>
   
 
-<!-- Computer PDF Section -->
-<section id="computer-pdf" style="max-width:900px;margin:40px auto;padding:25px;background:#f5f7ff;border-radius:15px;">
-  <h2>कंप्यूटर की बेसिक बातें</h2>
-  <p>अध्याय 1: कंप्यूटर की बेसिक बातें</p>
 
-  <div style="background:white;padding:20px;border-radius:10px;">
-    <h3>मुफ्त Preview – पहली 10 लाइनें</h3>
-    <p>1.1 कंप्यूटर का परिचय (Introduction to Computer)</p>
-    <p>1. कंप्यूटर क्या है?</p>
-    <p>कंप्यूटर एक इलेक्ट्रॉनिक मशीन है, जिसका उपयोग डेटा को प्राप्त करने, उसे प्रोसेस करने और उपयोगी जानकारी देने के लिए किया जाता है।</p>
-    <p>यह दिए गए निर्देशों के अनुसार काम करता है और बहुत कम समय में बड़ी-बड़ी गणनाएं कर सकता है।</p>
-    <p>कंप्यूटर का उपयोग आज लगभग हर क्षेत्र में किया जा रहा है।</p>
-    <p>जैसे – स्कूल, कॉलेज, बैंक, रेलवे स्टेशन, अस्पताल, ऑफिस, दुकान और घर आदि।</p>
-  </div>
-
-  <div style="margin-top:20px;padding:20px;background:white;border-radius:10px;text-align:center;">
-    <h3>🔒 पूरी PDF पढ़ने के लिए</h3>
-    <p>फीस जमा करें। Admin की मंजूरी के बाद पूरी PDF खुलेगी।</p>
-    <button class="btn" id="unlockComputerPdf" type="button">पूरी PDF खोलें</button>
-    <p id="pdfMessage" role="status"></p>
-  </div>
-</section>
-<!-- End Computer PDF Section -->
   
-<!-- Geography PDF Section -->
-<section id="geography-pdfs" style="padding:40px 20px;text-align:center;">
-  <h2>कक्षा 12 भूगोल नोट्स</h2>
-  <p>NCERT Geography के महत्वपूर्ण नोट्स PDF में पढ़ें और डाउनलोड करें।</p>
-
-  <div style="display:flex;flex-wrap:wrap;gap:15px;justify-content:center;margin-top:20px;">
-    <a href="Geography1.pdf" target="_blank" class="btn">Geography PDF 1 पढ़ें</a>
-    <a href="Geography2.pdf" target="_blank" class="btn">Geography PDF 2 पढ़ें</a>
-    <a href="Geography3.pdf" target="_blank" class="btn">Geography PDF 3 पढ़ें</a>
-  </div>
-
-  <p style="margin-top:20px;">By Bhawani Sarswat Sir</p>
-</section>
-<!-- End Geography PDF Section -->
 
 
 
