@@ -9,6 +9,7 @@
 <meta name="author" content="विद्या सागर">
 
 <title>विद्या सागर | ऑनलाइन शिक्षा, कंप्यूटर कोर्स और प्रतियोगी परीक्षा की तैयारी</title>
+ 
   <style>
     :root{--navy:#10213b;--blue:#2457d6;--sky:#eaf1ff;--gold:#f5b942;--ink:#17243a;--muted:#66738a;--paper:#f7f9fd;--white:#fff}
     *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;color:var(--ink);background:var(--paper);line-height:1.6}
@@ -276,6 +277,57 @@ footer {
     min-height: auto;
   }
 }
+    
+/* Student Login और Online Fees - बराबर डिजाइन */
+
+.login-payment-area {
+  padding: 60px 0;
+  background: #f5f9ff;
+}
+
+.login-payment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+.login-payment-box {
+  min-width: 0;
+  padding: 26px;
+  background: #eaf3ff;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+}
+
+.login-payment-box .section-head {
+  min-height: 110px;
+  margin: 0 auto 25px;
+}
+
+.login-payment-box > .equal-card {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  flex: 1;
+}
+
+.login-payment-box #payment-form {
+  width: 100%;
+  grid-template-columns: 1fr;
+}
+
+@media(max-width:800px) {
+  .login-payment-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .login-payment-box .section-head {
+    min-height: 0;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -354,114 +406,119 @@ footer {
     </div>
   </section>
   
-<section id="student-login" style="background:#eaf1ff">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>विद्यार्थी लॉगिन</h2>
-      <p>अपना अकाउंट बनाएँ या पहले से बने अकाउंट में लॉगिन करें।</p>
+
+<section class="login-payment-area">
+  <div class="wrap login-payment-grid">
+
+    <!-- STUDENT LOGIN -->
+    <div id="student-login" class="login-payment-box">
+      <div class="section-head">
+        <h2>विद्यार्थी लॉगिन</h2>
+        <p>अपना अकाउंट बनाएँ या पहले से बने अकाउंट में लॉगिन करें।</p>
+      </div>
+
+      <div class="card equal-card">
+        <div id="register-box">
+          <h3>नया विद्यार्थी रजिस्ट्रेशन</h3>
+          <label>पूरा नाम</label>
+          <input id="reg-name" type="text" placeholder="अपना नाम">
+
+          <label>ईमेल</label>
+          <input id="reg-email" type="email" placeholder="अपना ईमेल">
+
+          <label>पासवर्ड</label>
+          <input id="reg-password" type="password" placeholder="कम से कम 6 अक्षर">
+
+          <button class="btn" style="margin-top:15px;width:100%" id="register-btn">
+            नया अकाउंट बनाएँ
+          </button>
+        </div>
+
+        <hr style="margin:25px 0;border:0;border-top:1px solid #ddd">
+
+        <div id="login-box">
+          <h3>पहले से अकाउंट है? लॉगिन करें</h3>
+          <label>ईमेल</label>
+          <input id="login-email" type="email" placeholder="अपना ईमेल">
+
+          <label>पासवर्ड</label>
+          <input id="login-password" type="password" placeholder="पासवर्ड">
+
+          <button class="btn" style="margin-top:15px;width:100%" id="login-btn">
+            लॉगिन करें
+          </button>
+        </div>
+
+        <div id="student-account" hidden>
+          <h3>आपका विद्यार्थी अकाउंट</h3>
+          <p id="student-email"></p>
+          <button class="btn" id="logout-btn">लॉगआउट</button>
+        </div>
+
+        <p id="auth-message" role="status" style="margin-top:15px"></p>
+      </div>
     </div>
 
-    <div class="card" style="max-width:500px;margin:auto">
-      <div id="register-box">
-        <h3>नया विद्यार्थी रजिस्ट्रेशन</h3>
-        <label>पूरा नाम</label>
-        <input id="reg-name" type="text" placeholder="अपना नाम">
-
-        <label>ईमेल</label>
-        <input id="reg-email" type="email" placeholder="अपना ईमेल">
-
-        <label>पासवर्ड</label>
-        <input id="reg-password" type="password" placeholder="कम से कम 6 अक्षर">
-
-        <button class="btn" style="margin-top:15px;width:100%" id="register-btn">
-          नया अकाउंट बनाएँ
-        </button>
+    <!-- ONLINE FEES -->
+    <div id="payment" class="login-payment-box">
+      <div class="section-head">
+        <h2>ऑनलाइन फीस भुगतान</h2>
+        <p>लॉगिन करके या बिना लॉगिन किए अपनी फीस जमा करें।</p>
       </div>
 
-      <hr style="margin:25px 0;border:0;border-top:1px solid #ddd">
+      <div class="card equal-card">
+        <form id="payment-form" style="display:grid;grid-template-columns:1fr;gap:14px">
 
-      <div id="login-box">
-        <h3>पहले से अकाउंट है? लॉगिन करें</h3>
-        <label>ईमेल</label>
-        <input id="login-email" type="email" placeholder="अपना ईमेल">
+          <div>
+            <label for="pay-name">विद्यार्थी का नाम</label>
+            <input id="pay-name" required placeholder="अपना पूरा नाम">
+          </div>
 
-        <label>पासवर्ड</label>
-        <input id="login-password" type="password" placeholder="पासवर्ड">
+          <div>
+            <label for="pay-course">कोर्स चुनें</label>
+            <select id="pay-course" required>
+              <option value="">कोर्स चुनें</option>
+            </select>
+          </div>
 
-        <button class="btn" style="margin-top:15px;width:100%" id="login-btn">
-          लॉगिन करें
-        </button>
+          <div>
+            <label for="pay-amount">भुगतान राशि (न्यूनतम ₹100)</label>
+            <input id="pay-amount" type="number" min="100" step="1" required placeholder="राशि लिखें">
+          </div>
+
+          <div>
+            <label>भुगतान का तरीका</label>
+            <a id="upi-pay-link" class="btn" href="#" style="display:block;text-align:center;margin-top:8px">
+              <span>📱 UPI ऐप से भुगतान करें</span>
+            </a>
+
+            <p class="note">
+              इस बटन से UPI ऐप खोलें। उपलब्ध ऐप में PhonePe, Paytm या Google Pay चुनें।
+            </p>
+
+            <div style="text-align:center;margin-top:20px">
+              <h3>QR Code से भुगतान करें</h3>
+              <div id="upi-qr" style="display:flex;justify-content:center;margin:15px auto"></div>
+              <p class="note">मोबाइल से QR Code स्कैन करके भुगतान करें।</p>
+              <p id="qr-message" class="note"></p>
+            </div>
+          </div>
+
+          <div>
+            <label for="pay-transaction">Transaction ID / UTR नंबर</label>
+            <input id="pay-transaction" required placeholder="भुगतान के बाद UTR नंबर लिखें">
+          </div>
+
+          <button class="btn" type="submit">पेमेंट की जानकारी जमा करें</button>
+          <p id="payment-message" role="status"></p>
+
+        </form>
       </div>
-
-      <div id="student-account" hidden>
-        <h3>आपका विद्यार्थी अकाउंट</h3>
-        <p id="student-email"></p>
-        <button class="btn" id="logout-btn">लॉगआउट</button>
-      </div>
-
-      <p id="auth-message" role="status" style="margin-top:15px"></p>
     </div>
+
   </div>
 </section>
 
-<section id="payment" style="background:#f7f9fd">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>ऑनलाइन फीस भुगतान</h2>
-      <p>लॉगिन करके या बिना लॉगिन किए अपनी फीस जमा करें।</p>
-    </div>
-
-    <div class="card" style="max-width:600px;margin:auto">
-      <form id="payment-form" style="display:grid;grid-template-columns:1fr;gap:14px">
-
-        <div>
-          <label for="pay-name">विद्यार्थी का नाम</label>
-          <input id="pay-name" required placeholder="अपना पूरा नाम">
-        </div>
-
-        <div>
-          <label for="pay-course">कोर्स चुनें</label>
-          <select id="pay-course" required>
-            <option value="">कोर्स चुनें</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="pay-amount">भुगतान राशि (न्यूनतम ₹100)</label>
-          <input id="pay-amount" type="number" min="100" step="1"
-                 required placeholder="राशि लिखें">
-        </div>
-
-        <div>
-          <label>भुगतान का तरीका</label>
-          <a id="upi-pay-link" class="btn" href="#"
-             style="display:block;text-align:center;margin-top:8px">
-            <span>📱 UPI ऐप से भुगतान करें</span>
-          </a>
-          <p class="note">इस बटन से UPI ऐप खोलें। उपलब्ध ऐप में PhonePe, Paytm या Google Pay चुनें।</p>
-          <div style="text-align:center;margin-top:20px">
-  <h3>QR Code से भुगतान करें</h3>
-  <div id="upi-qr"
-       style="display:flex;justify-content:center;margin:15px auto">
-  </div>
-  <p class="note">मोबाइल से QR Code स्कैन करके भुगतान करें।</p>
-  <p id="qr-message" class="note"></p>
-</div>
-        </div>
-
-        <div>
-          <label for="pay-transaction">Transaction ID / UTR नंबर</label>
-          <input id="pay-transaction" required
-                 placeholder="भुगतान के बाद UTR नंबर लिखें">
-        </div>
-
-        <button class="btn" type="submit">पेमेंट की जानकारी जमा करें</button>
-        <p id="payment-message" role="status"></p>
-      </form>
-    </div>
-  </div>
-</section>
-  <!-- Computer PDF Section -->
 <section id="computer-pdf" style="max-width:900px;margin:40px auto;padding:25px;background:#f5f7ff;border-radius:15px;">
   <h2>कंप्यूटर की बेसिक बातें</h2>
   <p>अध्याय 1: कंप्यूटर की बेसिक बातें</p>
