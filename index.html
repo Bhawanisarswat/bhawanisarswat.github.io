@@ -2,6 +2,7 @@
 <html lang="hi">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
  <meta name="description" content="विद्या सागर ऑनलाइन एजुकेशन प्लेटफॉर्म पर ऑनलाइन कोर्स, कंप्यूटर शिक्षा, प्रतियोगी परीक्षा की तैयारी और उपयोगी शैक्षणिक जानकारी प्राप्त करें।">
 
 <meta name="keywords" content="विद्या सागर, Vidya Sagar, ऑनलाइन शिक्षा, ऑनलाइन कोर्स, कंप्यूटर कोर्स, प्रतियोगी परीक्षा, शिक्षा">
@@ -539,35 +540,45 @@ footer {
     </div>
   </section>
   
-  <!-- GOVERNMENT EXAM PREPARATION -->
-  <section id="government-exam" style="background:#eef4ff;">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Government Exam Preparation</h2>
-        <p>प्रतियोगी परीक्षाओं की तैयारी के लिए उपयोगी अध्ययन सामग्री।</p>
-      </div>
-
-      <div class="courses">
-        <article class="card">
-          <div class="ico">📜</div>
-          <h3>History – इतिहास</h3>
-          <p>भारतीय एवं विश्व इतिहास के महत्वपूर्ण नोट्स।</p>
-          <a class="btn" href="History.pdf" target="_blank" rel="noopener">
-            PDF पढ़ें
-          </a>
-        </article>
-
-        <article class="card">
-          <div class="ico">⚖️</div>
-          <h3>Political Science – राजनीति विज्ञान</h3>
-          <p>भारतीय संविधान एवं राजनीति विज्ञान के महत्वपूर्ण नोट्स।</p>
-          <a class="btn" href="Political_Science.pdf" target="_blank" rel="noopener">
-            PDF पढ़ें
-          </a>
-        </article>
-      </div>
+<!-- GOVERNMENT EXAM PREPARATION -->
+<section id="government-exam" style="background:#eef4ff;">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Government Exam Preparation</h2>
+      <p>प्रतियोगी परीक्षाओं की तैयारी के लिए उपयोगी अध्ययन सामग्री।</p>
     </div>
-  </section>
+
+    <div class="courses">
+      <article class="card">
+        <div class="ico">📜</div>
+        <h3>History – इतिहास</h3>
+        <p>भारतीय एवं विश्व इतिहास के महत्वपूर्ण नोट्स।</p>
+        <p><strong>फीस: ₹150</strong></p>
+        <button class="btn" type="button" onclick="selectGovernmentPayment('history')">₹150 फीस जमा करें</button>
+        <button class="btn" type="button" onclick="openGovernmentPdf('history')">🔒 History PDF खोलें</button>
+        <p id="history-message" role="status"></p>
+      </article>
+
+      <article class="card">
+        <div class="ico">⚖️</div>
+        <h3>Political Science – राजनीति विज्ञान</h3>
+        <p>भारतीय संविधान एवं राजनीति विज्ञान के महत्वपूर्ण नोट्स।</p>
+        <p><strong>फीस: ₹150</strong></p>
+        <button class="btn" type="button" onclick="selectGovernmentPayment('political')">₹150 फीस जमा करें</button>
+        <button class="btn" type="button" onclick="openGovernmentPdf('political')">🔒 Political Science PDF खोलें</button>
+        <p id="political-message" role="status"></p>
+      </article>
+    </div>
+
+    <div style="text-align:center;margin-top:25px;">
+      <h3>दोनों PDF एक साथ</h3>
+      <p>History + Political Science – ₹300</p>
+      <button class="btn" type="button" onclick="selectGovernmentPayment('both')">₹300 में दोनों PDF खरीदें</button>
+      <button class="btn" type="button" onclick="openGovernmentPdf('both')">🔒 दोनों PDF खोलें</button>
+      <p id="both-message" role="status"></p>
+    </div>
+  </div>
+</section>
  
   <section class="about" id="about">
     <div class="wrap about-grid">
@@ -814,8 +825,10 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
+
 async function loadCourses() {
   const container = document.getElementById('courses-list');
+  const courseSelect = document.getElementById('course');
 
   const { data, error } = await supabaseClient
     .from('courses')
@@ -827,20 +840,14 @@ async function loadCourses() {
     container.textContent = 'कोर्स लोड नहीं हुए: ' + error.message;
     return;
   }
-const courseSelect = document.getElementById('course');
-courseSelect.replaceChildren();
 
-const defaultOption = document.createElement('option');
-defaultOption.value = '';
-defaultOption.textContent = 'कोर्स चुनें';
-courseSelect.appendChild(defaultOption);
+  courseSelect.replaceChildren();
 
-(data || []).forEach(course => {
-  const option = document.createElement('option');
-  option.value = course.title;
-  option.textContent = course.title;
-  courseSelect.appendChild(option);
-});
+  const defaultOption = document.createElement('option');
+  defaultOption.value = '';
+  defaultOption.textContent = 'कोर्स चुनें';
+  courseSelect.appendChild(defaultOption);
+
   container.replaceChildren();
 
   if (!data || data.length === 0) {
@@ -849,6 +856,11 @@ courseSelect.appendChild(defaultOption);
   }
 
   data.forEach(course => {
+    const option = document.createElement('option');
+    option.value = course.title;
+    option.textContent = course.title;
+    courseSelect.appendChild(option);
+
     const card = document.createElement('article');
     card.className = 'card course-card';
 
@@ -872,53 +884,54 @@ courseSelect.appendChild(defaultOption);
     const price = document.createElement('p');
     price.textContent = 'फीस: ₹' + (course.price ?? 0);
 
+    body.append(tag, title, desc, price);
 
-body.append(tag, title, desc, price);
+    if (course.title === "Class 12th Geography PDF") {
+      const freeLink = document.createElement("a");
+      freeLink.href = "Geography1.pdf";
+      freeLink.target = "_blank";
+      freeLink.rel = "noopener";
+      freeLink.className = "btn";
+      freeLink.textContent = "Geography PDF 1 – FREE";
 
-if (course.title === "Class 12th Geography PDF") {
-  const freeLink = document.createElement("a");
-  freeLink.href = "Geography1.pdf";
-  freeLink.target = "_blank";
-  freeLink.rel = "noopener";
-  freeLink.className = "btn";
-  freeLink.textContent = "Geography PDF 1 – FREE";
+      const pdf2Button = document.createElement("button");
+      pdf2Button.type = "button";
+      pdf2Button.className = "btn";
+      pdf2Button.textContent = "🔒 Geography PDF 2";
+      pdf2Button.addEventListener("click", () => openGeographyPdf("pdf2"));
 
-  const pdf2Button = document.createElement("button");
-  pdf2Button.type = "button";
-  pdf2Button.className = "btn";
-  pdf2Button.textContent = "🔒 Geography PDF 2";
-  pdf2Button.addEventListener("click", () => openGeographyPdf("pdf2"));
+      const pdf3Button = document.createElement("button");
+      pdf3Button.type = "button";
+      pdf3Button.className = "btn";
+      pdf3Button.textContent = "🔒 Geography PDF 3";
+      pdf3Button.addEventListener("click", () => openGeographyPdf("pdf3"));
 
-  const pdf3Button = document.createElement("button");
-  pdf3Button.type = "button";
-  pdf3Button.className = "btn";
-  pdf3Button.textContent = "🔒 Geography PDF 3";
-  pdf3Button.addEventListener("click", () => openGeographyPdf("pdf3"));
+      const paymentButton = document.createElement("button");
+      paymentButton.type = "button";
+      paymentButton.className = "btn";
+      paymentButton.textContent = "₹200 फीस जमा करें";
+      paymentButton.addEventListener("click", () => {
+        document.getElementById("pay-course").value = course.title;
+        document.getElementById("pay-amount").value = "200";
+        document.getElementById("pay-amount").readOnly = true;
+        updateUPILink();
+        document.getElementById("payment").scrollIntoView({ behavior: "smooth" });
+      });
 
-  const paymentButton = document.createElement("button");
-  paymentButton.type = "button";
-  paymentButton.className = "btn";
-  paymentButton.textContent = "₹200 फीस जमा करें";
-  paymentButton.addEventListener("click", () => {
-    document.getElementById("pay-course").value = course.title;
-    document.getElementById("pay-amount").value = "200";
-    document.getElementById("pay-amount").readOnly = true;
-    updateUPILink();
-    document.getElementById("payment").scrollIntoView({ behavior: "smooth" });
-  });
+      const actions = document.createElement("div");
+      actions.style.cssText = "display:flex;flex-wrap:wrap;gap:10px;margin-top:15px";
 
-  const actions = document.createElement("div");
-  actions.style.cssText = "display:flex;flex-wrap:wrap;gap:10px;margin-top:15px";
+      actions.append(freeLink, pdf2Button, pdf3Button, paymentButton);
+      body.append(actions);
+    }
 
-  actions.append(freeLink, pdf2Button, pdf3Button, paymentButton);
-  body.append(actions);
-}
     card.append(top, body);
     container.append(card);
   });
 }
 
 loadCourses();
+
   
 async function openGeographyPdf(pdfKey) {
   const pdfWindow = window.open("about:blank", "_blank");
@@ -981,24 +994,29 @@ document.getElementById('enquiry').addEventListener('submit', async function(e) 
   button.textContent = 'भेजा जा रहा है...';
   note.textContent = '';
 
+try {
   const { error } = await supabaseClient
     .from('student_enquiries')
     .insert([studentData]);
 
-  button.disabled = false;
-  button.textContent = 'जानकारी भेजें';
-
-  if (error) {
-    note.textContent = 'जानकारी सेव नहीं हुई: ' + error.message;
-    return;
-  }
+  if (error) throw error;
 
   note.textContent = 'धन्यवाद! आपकी जानकारी सफलतापूर्वक जमा हो गई है।';
   this.reset();
+
+} catch (error) {
+  note.textContent = 'जानकारी सेव नहीं हुई: ' + error.message;
+
+} finally {
+  button.disabled = false;
+  button.textContent = 'जानकारी भेजें';
+}
 });
   
+
 // STUDENT REGISTRATION
 document.getElementById('register-btn').addEventListener('click', async function () {
+  const button = this;
   const name = document.getElementById('reg-name').value.trim();
   const email = document.getElementById('reg-email').value.trim();
   const password = document.getElementById('reg-password').value;
@@ -1009,56 +1027,69 @@ document.getElementById('register-btn').addEventListener('click', async function
     return;
   }
 
-  this.disabled = true;
+  button.disabled = true;
   message.textContent = 'अकाउंट बनाया जा रहा है...';
 
-  const { data, error } = await supabaseClient.auth.signUp({
-    email: email,
-    password: password,
-options: {
-  data: { full_name: name },
- emailRedirectTo: 'https://bhawanisarswat.github.io/'
-}
-  });
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: { full_name: name },
+        emailRedirectTo: 'https://bhawanisarswat.github.io/'
+      }
+    });
 
-  this.disabled = false;
+    if (error) throw error;
 
-  if (error) {
+    message.textContent = data.session
+      ? 'अकाउंट बन गया! अब आप लॉगिन हैं।'
+      : 'अकाउंट बन गया! कृपया अपने ईमेल में आया Confirmation Link खोलें।';
+
+    await updateStudentUI();
+
+  } catch (error) {
     message.textContent = 'रजिस्ट्रेशन नहीं हुआ: ' + error.message;
-    return;
+
+  } finally {
+    button.disabled = false;
   }
-
-  message.textContent = data.session
-    ? 'अकाउंट बन गया! अब आप लॉगिन हैं।'
-    : 'अकाउंट बन गया! कृपया अपने ईमेल में आया Confirmation Link खोलें।';
-
-  updateStudentUI();
 });
+
 
 // STUDENT LOGIN
 document.getElementById('login-btn').addEventListener('click', async function () {
+  const message = document.getElementById('auth-message');
   const email = document.getElementById('login-email').value.trim();
   const password = document.getElementById('login-password').value;
-  const message = document.getElementById('auth-message');
+
+  if (!email || !password) {
+    message.textContent = 'कृपया ईमेल और पासवर्ड दोनों भरें।';
+    return;
+  }
 
   this.disabled = true;
   message.textContent = 'लॉगिन हो रहा है...';
 
-  const { error } = await supabaseClient.auth.signInWithPassword({
-    email: email,
-    password: password
-  });
+  try {
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
 
-  this.disabled = false;
+    if (error) throw error;
 
-  if (error) {
+    message.textContent = 'लॉगिन सफल हुआ!';
+    await updateStudentUI();
+
+  } catch (error) {
     message.textContent = 'लॉगिन नहीं हुआ: ' + error.message;
-    return;
-  }
 
-  message.textContent = 'लॉगिन सफल हुआ!';
-  updateStudentUI();
+  } finally {
+    this.disabled = false;
+  }
 });
+
 
 // LOGIN STATUS
 async function updateStudentUI() {
@@ -1094,6 +1125,31 @@ updateStudentUI();
 const UPI_ID = "7850037243-ma31@ybl";
 
 // Payment course list
+// Government PDF payment options
+function addGovernmentPaymentOptions() {
+  const select = document.getElementById("pay-course");
+
+  const governmentCourses = [
+    "Government PDF - history",
+    "Government PDF - political",
+    "Government PDF - both"
+  ];
+
+  governmentCourses.forEach(title => {
+    const exists = Array.from(select.options).some(
+      option => option.value === title
+    );
+
+    if (!exists) {
+      const option = document.createElement("option");
+      option.value = title;
+      option.textContent = title;
+      select.appendChild(option);
+    }
+  });
+}
+
+// Payment course list
 async function loadPaymentCourses() {
   const select = document.getElementById("pay-course");
 
@@ -1116,6 +1172,8 @@ async function loadPaymentCourses() {
     option.textContent = course.title;
     select.appendChild(option);
   });
+
+  addGovernmentPaymentOptions();
 }
 
 loadPaymentCourses();
@@ -1175,6 +1233,124 @@ document.getElementById("pay-amount")
   .addEventListener("input", updateUPILink);
 
 updateUPILink();
+  
+// GOVERNMENT PDF PAYMENT SELECTION
+window.selectGovernmentPayment = function(choice) {
+  const select = document.getElementById("pay-course");
+  const amountInput = document.getElementById("pay-amount");
+
+  const options = {
+    history: { title: "Government PDF - history", amount: 150 },
+    political: { title: "Government PDF - political", amount: 150 },
+    both: { title: "Government PDF - both", amount: 300 }
+  };
+
+  const selected = options[choice];
+  if (!selected) return;
+
+  let option = Array.from(select.options).find(
+    item => item.value === selected.title
+  );
+
+  if (!option) {
+    option = document.createElement("option");
+    option.value = selected.title;
+    option.textContent = selected.title;
+    select.appendChild(option);
+  }
+ 
+  select.value = selected.title;
+  amountInput.value = selected.amount;
+  amountInput.readOnly = true;
+
+  updateUPILink();
+
+  document.getElementById("payment").scrollIntoView({
+    behavior: "smooth"
+  });
+};
+
+
+// GOVERNMENT PDF UNLOCK
+window.openGovernmentPdf = async function(choice) {
+  const messages = {
+    history: "history-message",
+    political: "political-message",
+    both: "both-message"
+  };
+
+  const message = document.getElementById(messages[choice]);
+  if (!message) return;
+
+  const pdfWindows = [];
+  pdfWindows.push(window.open("about:blank", "_blank"));
+
+  if (choice === "both") {
+    pdfWindows.push(window.open("about:blank", "_blank"));
+  }
+
+  message.textContent = "आपकी फीस की जाँच हो रही है...";
+
+  try {
+    const { data: userData, error: userError } =
+      await supabaseClient.auth.getUser();
+
+    if (userError || !userData.user) {
+      throw new Error("पहले Student Login करें।");
+    }
+
+    const { data, error } =
+      await supabaseClient.functions.invoke(
+        "get-government-pdf",
+        { body: { choice: choice } }
+      );
+
+    if (error) throw error;
+
+    if (!data || !data.urls) {
+      throw new Error(data?.error || "PDF लिंक नहीं मिला।");
+    }
+
+    const files = {
+      history: ["History.pdf.pdf"],
+      political: ["Political_Science.pdf.pdf"],
+      both: ["History.pdf.pdf", "Political_Science.pdf.pdf"]
+    };
+
+    files[choice].forEach((file, index) => {
+      if (!data.urls[file]) {
+        throw new Error("PDF लिंक नहीं मिला: " + file);
+      }
+    if (pdfWindows[index]) {
+  pdfWindows[index].location.href = data.urls[file];
+} else {
+  window.location.href = data.urls[file];
+}
+    });
+
+    message.textContent = "आपकी PDF खुल रही है।";
+
+  } catch (error) {
+    pdfWindows.forEach(pdfWindow => {
+      if (pdfWindow) pdfWindow.close();
+    });
+
+    if (error.message.includes("Login")) {
+      message.textContent = error.message;
+      document.getElementById("student-login").scrollIntoView({
+        behavior: "smooth"
+      });
+    } else if (
+      error.message.includes("Payment not approved") ||
+      error.message.includes("403")
+    ) {
+      message.textContent = "आपकी फीस अभी Admin द्वारा Approved नहीं हुई है।";
+    } else {
+      message.textContent = "PDF नहीं खुली: " + error.message;
+    }
+  }
+};
+
 
 // Save payment details
 document.getElementById("payment-form")
@@ -1215,6 +1391,22 @@ document.getElementById("payment-form")
     
 const user = userData.user;
 
+const governmentFees = {
+  "Government PDF - history": 150,
+  "Government PDF - political": 150,
+  "Government PDF - both": 300
+};
+
+if (Object.prototype.hasOwnProperty.call(governmentFees, courseTitle)) {
+  if (!user) {
+    throw new Error("फीस जमा करने से पहले Student Login करें।");
+  }
+
+  if (amount !== governmentFees[courseTitle]) {
+    throw new Error("इस PDF की निर्धारित फीस सही भरें।");
+  }
+}
+
 if (
   (courseTitle === "Computer Basic Course" ||
    courseTitle === "Class 12th Geography PDF") && !user
@@ -1248,9 +1440,9 @@ if (
       message.textContent =
         "आपकी पेमेंट जानकारी जमा हो गई है। भुगतान की जाँच के बाद स्थिति अपडेट होगी।";
 
-      this.reset();
-      updateUPILink();
-
+    this.reset();
+document.getElementById("pay-amount").readOnly = false;
+updateUPILink();
     } catch (error) {
       message.textContent =
         "पेमेंट जानकारी जमा नहीं हुई: " + error.message;
