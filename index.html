@@ -951,8 +951,10 @@ async function openGeographyPdf(pdfKey) {
       return;
     }
 
-    const { data, error } =
-      await supabaseClient.functions.invoke("get-geography-pdf");
+  const { data, error } =
+  await supabaseClient.functions.invoke("get-geography-pdf", {
+    body: { pdfKey: pdfKey }
+  });
 
     if (error) throw error;
 
