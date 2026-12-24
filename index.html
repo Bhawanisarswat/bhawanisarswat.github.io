@@ -1102,17 +1102,138 @@ document.getElementById('login-btn').addEventListener('click', async function ()
 });
 
 
-// LOGIN STATUS
+
+// LOGIN STATUS + STUDENT DASHBOARD
 async function updateStudentUI() {
-  const { data } = await supabaseClient.auth.getUser();
+  const message = document.getElementById('auth-message');
+
+  const { data, error } = await supabaseClient.auth.getUser();
+
+  if (error) {
+    message.textContent = 'Login जानकारी नहीं मिली: ' + error.message;
+    return;
+  }
+
   const user = data.user;
 
   document.getElementById('register-box').hidden = !!user;
   document.getElementById('login-box').hidden = !!user;
   document.getElementById('student-account').hidden = !user;
+  document.getElementById('student-dashboard').hidden = !user;
 
   document.getElementById('student-email').textContent =
     user ? 'ईमेल: ' + user.email : '';
+
+  if (!user) return;
+
+  document.getElementById('dashboard-email').textContent = user.email;
+
+  document.getElementById('dashboard-payment').textContent = 'लोड हो रहा है...';
+  document.getElementById('dashboard-course').textContent = 'लोड हो रहा है...';
+
+  try {
+    // विद्यार्थी के अपने पेमेंट रिकॉर्ड
+    const { data: payments, error: paymentError } = await supabaseClient
+      .from('student_payments')
+      .select('course_title, amount, status')
+      .eq('user_id', user.id);
+
+    if (paymentError) throw paymentError;
+
+    // कोर्स की फीस
+    const { data: courses, error: courseError } = await supabaseClient
+      .from('courses')
+      .select('title, price');
+
+    if (courseError) throw courseError;
+
+    const paymentList = payments || [];
+    const courseList = courses || [];
+
+    const fixedFees = {
+      'class 12th geography pdf': 200,
+      'government pdf - history': 150,
+      'government pdf - political': 150,
+      'government pdf - both': 300
+    };
+
+    const normalize = value => (value || '').trim().toLowerCase();
+
+    // अलग-अलग खरीदे गए कोर्स की सूची
+    const uniqueCourses = [...new Set(
+      paymentList.map(p => p.course_title).filter(Boolean)
+    )];
+
+    let totalFee = 0;
+    let paidFee = 0;
+    const unlocked = [];
+
+    uniqueCourses.forEach(courseName => {
+      const key = normalize(courseName);
+
+      const course = courseList.find(
+        c => normalize(c.title) === key
+      );
+
+      const fee = fixedFees[key] ?? Number(course?.price || 0);
+
+      if (fee > 0) totalFee += fee;
+
+      const coursePayments = paymentList.filter(
+        p => normalize(p.course_title) === key
+      );
+
+      const approved = coursePayments.filter(
+        p => normalize(p.status) === 'approved'
+      );
+
+      paidFee += approved.reduce(
+        (sum, p) => sum + Number(p.amount || 0), 0
+      );
+
+      if (approved.length > 0) {
+        unlocked.push(courseName);
+      }
+    });
+
+    const remainingFee = Math.max(0, totalFee - paidFee);
+
+    const statusNames = {
+      pending: 'Pending (जाँच जारी)',
+      approved: 'Approved (भुगतान स्वीकार)',
+      rejected: 'Rejected (भुगतान अस्वीकार)'
+    };
+
+    const statuses = [...new Set(
+      paymentList.map(p =>
+        statusNames[normalize(p.status)] || p.status
+      )
+    )];
+
+    document.getElementById('dashboard-payment').textContent =
+      statuses.length ? statuses.join(' | ') : 'कोई भुगतान रिकॉर्ड नहीं';
+
+    document.getElementById('dashboard-course').textContent =
+      unlocked.length
+        ? 'अनलॉक कोर्स: ' + unlocked.join(', ')
+        : 'अभी कोई कोर्स अनलॉक नहीं है।';
+
+    document.getElementById('dashboard-fee').textContent =
+      totalFee.toFixed(2);
+
+    document.getElementById('dashboard-paid').textContent =
+      paidFee.toFixed(2);
+
+    document.getElementById('dashboard-due').textContent =
+      remainingFee.toFixed(2);
+
+  } catch (err) {
+    document.getElementById('dashboard-payment').textContent =
+      'जानकारी लोड नहीं हुई: ' + err.message;
+
+    document.getElementById('dashboard-course').textContent =
+      'कृपया बाद में दोबारा प्रयास करें।';
+  }
 }
 
 // LOGOUT
