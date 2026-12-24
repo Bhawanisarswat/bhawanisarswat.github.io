@@ -661,9 +661,17 @@ footer {
   <p><b>Course:</b> <span id="dashboard-course">लोड हो रहा है...</span></p>
   <p><b>कुल फीस:</b> ₹<span id="dashboard-fee">0</span></p>
   <p><b>जमा फीस:</b> ₹<span id="dashboard-paid">0</span></p>
-  <p><b>बाकी फीस:</b> ₹<span id="dashboard-due">0</span></p>
+<p><b>बाकी फीस:</b> ₹<span id="dashboard-due">0</span></p>
+
+<hr style="margin:20px 0;border:0;border-top:1px solid #ddd;">
+
+<h3>📚 मेरे कोर्स (My Courses)</h3>
+
+<div id="my-courses">
+  <p>कोर्स लोड हो रहे हैं...</p>
 </div>
-      </div>
+
+</div>      </div>
     </div>
 
     <!-- ONLINE FEES -->
@@ -1148,6 +1156,8 @@ async function updateStudentUI() {
     if (courseError) throw courseError;
 
     const paymentList = payments || [];
+    renderMyCourses(paymentList);
+    
     const courseList = courses || [];
 
     const fixedFees = {
@@ -1234,6 +1244,82 @@ async function updateStudentUI() {
     document.getElementById('dashboard-course').textContent =
       'कृपया बाद में दोबारा प्रयास करें।';
   }
+  }
+  // MY COURSES
+function renderMyCourses(paymentList) {
+  const box = document.getElementById("my-courses");
+  box.replaceChildren();
+
+  const approvedCourses = [
+    ...new Set(
+      paymentList
+        .filter(p => (p.status || "").trim().toLowerCase() === "approved")
+        .map(p => p.course_title)
+        .filter(Boolean)
+    )
+  ];
+
+  if (approvedCourses.length === 0) {
+    box.textContent = "अभी कोई कोर्स अनलॉक नहीं है। Admin की मंजूरी के बाद यहाँ दिखाई देगा।";
+    return;
+  }
+
+  approvedCourses.forEach(courseName => {
+    const key = courseName.trim().toLowerCase();
+
+    const card = document.createElement("div");
+    card.style.cssText =
+      "background:white;border:1px solid #dce7f8;border-radius:14px;padding:18px;margin:12px 0;";
+
+    const heading = document.createElement("h4");
+    heading.textContent = "📘 " + courseName;
+    card.appendChild(heading);
+
+    function addButton(label, action) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn";
+      button.style.margin = "5px";
+      button.textContent = label;
+      button.addEventListener("click", action);
+      card.appendChild(button);
+    }
+
+    if (key === "class 12th geography pdf") {
+      const freeLink = document.createElement("a");
+      freeLink.href = "Geography1.pdf";
+      freeLink.target = "_blank";
+      freeLink.rel = "noopener";
+      freeLink.className = "btn";
+      freeLink.style.margin = "5px";
+      freeLink.textContent = "Geography PDF 1";
+      card.appendChild(freeLink);
+
+      addButton("Geography PDF 2", () => openGeographyPdf("pdf2"));
+      addButton("Geography PDF 3", () => openGeographyPdf("pdf3"));
+
+    } else if (key === "government pdf - history") {
+      addButton("History PDF खोलें", () => openGovernmentPdf("history"));
+
+    } else if (key === "government pdf - political") {
+      addButton("Political Science PDF खोलें", () => openGovernmentPdf("political"));
+
+    } else if (key === "government pdf - both") {
+      addButton("दोनों PDF खोलें", () => openGovernmentPdf("both"));
+
+    } else if (key === "computer basic course") {
+      addButton("Computer PDF खोलें", () => {
+        document.getElementById("unlockComputerPdf").click();
+      });
+
+    } else {
+      const note = document.createElement("p");
+      note.textContent = "इस कोर्स की अध्ययन सामग्री जल्द उपलब्ध होगी।";
+      card.appendChild(note);
+    }
+
+    box.appendChild(card);
+  });
 }
 
 // LOGOUT
