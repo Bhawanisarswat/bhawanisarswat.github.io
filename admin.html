@@ -439,12 +439,14 @@ async function loadPayments() {
 
         approveBtn.disabled = true;
 
-        const { error } = await supabaseClient
-          .from("student_payments")
-          .update({ status: "approved" })
-          .eq("id", item.id)
-          .eq("status", "pending");
-
+   const { error } = await supabaseClient
+  .from("student_payments")
+  .update({
+    status: "approved",
+    approved_at: new Date().toISOString()
+  })
+  .eq("id", item.id)
+  .eq("status", "pending");
         if (error) {
           alert("Approve नहीं हुआ: " + error.message);
           approveBtn.disabled = false;
