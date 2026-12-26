@@ -674,66 +674,74 @@ footer {
 </div>      </div>
     </div>
 
-    <!-- ONLINE FEES -->
-    <div id="payment" class="login-payment-box">
-      <div class="section-head">
-        <h2>ऑनलाइन फीस भुगतान</h2>
-        <p>लॉगिन करके या बिना लॉगिन किए अपनी फीस जमा करें।</p>
-      </div>
-
-      <div class="card equal-card">
-        <form id="payment-form" style="display:grid;grid-template-columns:1fr;gap:14px">
-
-          <div>
-            <label for="pay-name">विद्यार्थी का नाम</label>
-            <input id="pay-name" required placeholder="अपना पूरा नाम">
-          </div>
-
-          <div>
-            <label for="pay-course">कोर्स चुनें</label>
-            <select id="pay-course" required>
-              <option value="">कोर्स चुनें</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="pay-amount">भुगतान राशि (न्यूनतम ₹100)</label>
-            <input id="pay-amount" type="number" min="100" step="1" required placeholder="राशि लिखें">
-          </div>
-
-          <div>
-            <label>भुगतान का तरीका</label>
-            <a id="upi-pay-link" class="btn" href="#" style="display:block;text-align:center;margin-top:8px">
-              <span>📱 UPI ऐप से भुगतान करें</span>
-            </a>
-
-            <p class="note">
-              इस बटन से UPI ऐप खोलें। उपलब्ध ऐप में PhonePe, Paytm या Google Pay चुनें।
-            </p>
-
-            <div style="text-align:center;margin-top:20px">
-              <h3>QR Code से भुगतान करें</h3>
-              <div id="upi-qr" style="display:flex;justify-content:center;margin:15px auto"></div>
-              <p class="note">मोबाइल से QR Code स्कैन करके भुगतान करें।</p>
-              <p id="qr-message" class="note"></p>
-            </div>
-          </div>
-
-          <div>
-            <label for="pay-transaction">Transaction ID / UTR नंबर</label>
-            <input id="pay-transaction" required placeholder="भुगतान के बाद UTR नंबर लिखें">
-          </div>
-
-          <button class="btn" type="submit">पेमेंट की जानकारी जमा करें</button>
-          <p id="payment-message" role="status"></p>
-
-        </form>
-      </div>
-    </div>
-
+   <!-- ONLINE SUBSCRIPTION -->
+<div id="payment" class="login-payment-box">
+  <div class="section-head">
+    <h2>ऑनलाइन Subscription भुगतान</h2>
+    <p>सभी कोर्स और Paid PDF के लिए पहले Student Login करें।</p>
   </div>
-</section>
 
+  <div class="card equal-card">
+    <form id="payment-form" style="display:grid;grid-template-columns:1fr;gap:14px">
+
+      <div>
+        <label for="pay-name">विद्यार्थी का नाम</label>
+        <input id="pay-name" required placeholder="अपना पूरा नाम">
+      </div>
+
+      <div>
+        <label for="pay-course">Subscription Plan चुनें</label>
+        <select id="pay-course" required>
+          <option value="">अपना प्लान चुनें</option>
+          <option value="silver">Silver Plan – ₹100 (1 महीना)</option>
+          <option value="gold">Gold Plan – ₹150 (2 महीने)</option>
+          <option value="platinum">Platinum Plan – ₹200 (3 महीने)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="pay-amount">Subscription राशि</label>
+        <input id="pay-amount" type="number" min="100" step="1"
+          required placeholder="प्लान चुनने पर राशि आएगी" readonly>
+      </div>
+
+      <div>
+        <label>भुगतान का तरीका</label>
+        <a id="upi-pay-link" class="btn" href="#"
+          style="display:block;text-align:center;margin-top:8px">
+          📱 UPI ऐप से भुगतान करें
+        </a>
+
+        <p class="note">
+          PhonePe, Paytm या Google Pay से भुगतान करें।
+        </p>
+
+        <div style="text-align:center;margin-top:20px">
+          <h3>QR Code से भुगतान करें</h3>
+          <div id="upi-qr"
+            style="display:flex;justify-content:center;margin:15px auto"></div>
+          <p class="note">मोबाइल से QR Code स्कैन करें।</p>
+          <p id="qr-message" class="note"></p>
+        </div>
+      </div>
+
+      <div>
+        <label for="pay-transaction">Transaction ID / UTR नंबर</label>
+        <input id="pay-transaction" required
+          placeholder="भुगतान के बाद UTR नंबर लिखें">
+      </div>
+
+      <button class="btn" type="submit">
+        पेमेंट की जानकारी जमा करें
+      </button>
+
+      <p id="payment-message" role="status"></p>
+ </div>
+</div>
+
+</div>
+</section>
+  
 <section id="computer-pdf" style="max-width:900px;margin:40px auto;padding:25px;background:#f5f7ff;border-radius:15px;">
   <h2>कंप्यूटर की बेसिक बातें</h2>
   <p>अध्याय 1: कंप्यूटर की बेसिक बातें</p>
