@@ -931,22 +931,10 @@ async function loadCourses() {
       pdf3Button.textContent = "🔒 Geography PDF 3";
       pdf3Button.addEventListener("click", () => openGeographyPdf("pdf3"));
 
-      const paymentButton = document.createElement("button");
-      paymentButton.type = "button";
-      paymentButton.className = "btn";
-      paymentButton.textContent = "₹200 फीस जमा करें";
-      paymentButton.addEventListener("click", () => {
-        document.getElementById("pay-course").value = course.title;
-        document.getElementById("pay-amount").value = "200";
-        document.getElementById("pay-amount").readOnly = true;
-        updateUPILink();
-        document.getElementById("payment").scrollIntoView({ behavior: "smooth" });
-      });
-
       const actions = document.createElement("div");
       actions.style.cssText = "display:flex;flex-wrap:wrap;gap:10px;margin-top:15px";
 
-      actions.append(freeLink, pdf2Button, pdf3Button, paymentButton);
+   actions.append(freeLink, pdf2Button, pdf3Button);
       body.append(actions);
     }
 
