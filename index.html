@@ -1676,14 +1676,25 @@ function updateUPILink() {
 // PLAN SELECT करने पर राशि और QR अपडेट करें
 document.getElementById("pay-course").addEventListener("change", updateUPILink);
 
-// VIP BUTTONS को PAYMENT FORM से जोड़ें
-document.querySelectorAll("[data-plan]").forEach(button => {
+
+// VIP SUBSCRIPTION BUTTONS
+document.querySelectorAll(".subscription-card [data-plan]").forEach(button => {
   button.addEventListener("click", function () {
+    const selectedPlan = this.getAttribute("data-plan");
     const planSelect = document.getElementById("pay-course");
-    planSelect.value = this.dataset.plan;
-    updateUPILink();
+
+    planSelect.value = selectedPlan;
+
+    planSelect.dispatchEvent(new Event("change", {
+      bubbles: true
+    }));
+
+    document.getElementById("payment").scrollIntoView({
+      behavior: "smooth"
+    });
   });
 });
+
 
 document.getElementById("pay-amount")
   .addEventListener("input", updateUPILink);
