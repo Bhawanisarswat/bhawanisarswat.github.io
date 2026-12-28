@@ -735,10 +735,11 @@ footer {
         पेमेंट की जानकारी जमा करें
       </button>
 
-      <p id="payment-message" role="status"></p>
- </div>
-</div>
+<p id="payment-message" role="status"></p>
 
+</form>
+</div>
+</div>
 </div>
 </section>
   
@@ -1074,7 +1075,9 @@ document.getElementById('register-btn').addEventListener('click', async function
 
 // STUDENT LOGIN
 document.getElementById('login-btn').addEventListener('click', async function () {
+  const button = this;
   const message = document.getElementById('auth-message');
+
   const email = document.getElementById('login-email').value.trim();
   const password = document.getElementById('login-password').value;
 
@@ -1083,42 +1086,45 @@ document.getElementById('login-btn').addEventListener('click', async function ()
     return;
   }
 
-  this.disabled = true;
+  button.disabled = true;
   message.textContent = 'लॉगिन हो रहा है...';
 
   try {
-    const { error } = await supabaseClient.auth.signInWithPassword({
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
       email: email,
       password: password
     });
 
     if (error) throw error;
 
+    if (!data.session || !data.user) {
+      throw new Error('लॉगिन हुआ लेकिन Session नहीं मिला।');
+    }
+
     message.textContent = 'लॉगिन सफल हुआ!';
+
     await updateStudentUI();
 
   } catch (error) {
     message.textContent = 'लॉगिन नहीं हुआ: ' + error.message;
 
   } finally {
-    this.disabled = false;
+    button.disabled = false;
   }
 });
-
-
-
+  
 // LOGIN STATUS + STUDENT DASHBOARD
 async function updateStudentUI() {
   const message = document.getElementById('auth-message');
 
-  const { data, error } = await supabaseClient.auth.getUser();
+  const { data, error } = await supabaseClient.auth.getSession();
 
   if (error) {
     message.textContent = 'Login जानकारी नहीं मिली: ' + error.message;
     return;
   }
 
-  const user = data.user;
+ const user = data.session?.user || null;
 
   document.getElementById('register-box').hidden = !!user;
   document.getElementById('login-box').hidden = !!user;
