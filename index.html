@@ -490,6 +490,142 @@ footer {
     font-size: 34px;
   }
 }
+    
+/* ===== VIP SUBSCRIPTION PLANS ===== */
+.subscription-section {
+  padding: 75px 0;
+  background: linear-gradient(135deg, #edf4ff, #ffffff, #f3f6ff);
+}
+
+.subscription-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+.subscription-card {
+  position: relative;
+  overflow: hidden;
+  padding: 32px 24px;
+  border-radius: 25px;
+  text-align: center;
+  background: #fff;
+  box-shadow: 0 12px 35px #08275f16;
+  border: 2px solid #e3eaf5;
+  transition: .3s;
+}
+
+.subscription-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 18px 40px #08275f25;
+}
+
+.subscription-card h3 {
+  font-size: 27px;
+  margin: 8px 0;
+}
+
+.subscription-icon {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.subscription-price {
+  font-size: 38px;
+  font-weight: 900;
+  margin: 12px 0 0;
+}
+
+.subscription-duration {
+  color: #667895;
+  font-weight: 700;
+  margin-bottom: 22px;
+}
+
+.subscription-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+  text-align: left;
+}
+
+.subscription-card li {
+  padding: 9px 0;
+  border-bottom: 1px solid #edf0f6;
+  font-weight: 600;
+  color: #34435d;
+}
+
+.subscription-card li::before {
+  content: "✓";
+  color: #12a05c;
+  font-weight: 900;
+  margin-right: 10px;
+}
+
+.subscription-card .btn {
+  display: block;
+  margin-top: 22px;
+  width: 100%;
+}
+
+.silver-plan {
+  border-color: #b9c5d5;
+}
+
+.silver-plan h3 {
+  color: #66758a;
+}
+
+.gold-plan {
+  border: 3px solid #e6ad21;
+  background: linear-gradient(160deg, #fffdf3, #fff);
+  transform: scale(1.04);
+}
+
+.gold-plan h3,
+.gold-plan .subscription-price {
+  color: #bd8500;
+}
+
+.gold-ribbon {
+  position: absolute;
+  top: 16px;
+  right: -34px;
+  background: #e6ad21;
+  color: #fff;
+  padding: 7px 38px;
+  transform: rotate(35deg);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.platinum-plan {
+  border-color: #8d83d8;
+  background: linear-gradient(160deg, #f7f5ff, #fff);
+}
+
+.platinum-plan h3,
+.platinum-plan .subscription-price {
+  color: #6252b8;
+}
+
+.pyq-free {
+  color: #078a50 !important;
+  font-weight: 900 !important;
+}
+
+@media(max-width:800px) {
+  .subscription-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gold-plan {
+    transform: none;
+  }
+}
+
 
   </style>
 </head>
@@ -521,6 +657,78 @@ footer {
       <div class="hero-card"><div class="big">🎓</div><h3>ज्ञान से सफलता तक</h3><p>अपनी रुचि और लक्ष्य के अनुसार सीखने का अवसर।</p></div>
     </div>
   </section>
+  
+<!-- VIP SUBSCRIPTION PLANS -->
+<section class="subscription-section" id="subscriptions">
+  <div class="wrap">
+
+    <div class="section-head">
+      <h2>👑 VIP Subscription Plans</h2>
+      <p>अपनी जरूरत के अनुसार प्लान चुनें और पढ़ाई को नई दिशा दें।</p>
+    </div>
+
+    <div class="subscription-grid">
+
+      <!-- SILVER PLAN -->
+      <article class="subscription-card silver-plan">
+        <div class="subscription-icon">🥈</div>
+        <h3>SILVER PLAN</h3>
+        <div class="subscription-price">₹100</div>
+        <div class="subscription-duration">1 महीना</div>
+
+        <ul>
+          <li>सभी Paid Courses</li>
+          <li>सभी Paid PDFs</li>
+          <li class="pyq-free">PYQ बिल्कुल FREE</li>
+          <li>Student Dashboard सुविधा</li>
+          <li>1 महीने की सदस्यता</li>
+        </ul>
+
+   <a href="#payment" class="btn" data-plan="silver">प्लान चुनें</a>
+      </article>
+
+      <!-- GOLD PLAN -->
+      <article class="subscription-card gold-plan">
+        <div class="gold-ribbon">MOST POPULAR</div>
+        <div class="subscription-icon">🥇</div>
+        <h3>GOLD PLAN</h3>
+        <div class="subscription-price">₹150</div>
+        <div class="subscription-duration">2 महीने</div>
+
+        <ul>
+          <li>सभी Paid Courses</li>
+          <li>सभी Paid PDFs</li>
+          <li class="pyq-free">PYQ बिल्कुल FREE</li>
+          <li>Student Dashboard सुविधा</li>
+          <li>2 महीने की सदस्यता</li>
+        </ul>
+
+    <a href="#payment" class="btn" data-plan="gold">प्लान चुनें</a>
+      </article>
+
+      <!-- PLATINUM PLAN -->
+      <article class="subscription-card platinum-plan">
+        <div class="subscription-icon">💎</div>
+        <h3>PLATINUM PLAN</h3>
+        <div class="subscription-price">₹200</div>
+        <div class="subscription-duration">3 महीने</div>
+
+        <ul>
+          <li>सभी Paid Courses</li>
+          <li>सभी Paid PDFs</li>
+          <li class="pyq-free">PYQ बिल्कुल FREE</li>
+          <li>Student Dashboard सुविधा</li>
+          <li>3 महीने की सदस्यता</li>
+        </ul>
+
+    <a href="#payment" class="btn" data-plan="platinum">प्लान चुनें</a>
+      </article>
+
+    </div>
+  </div>
+</section>
+<!-- END VIP SUBSCRIPTION PLANS -->
+
   <section>
     <div class="wrap">
       <div class="section-head"><h2>हमारी खास सुविधाएँ</h2><p>सीखने को सरल, व्यवस्थित और सभी के लिए सुलभ बनाने का प्रयास।</p></div>
@@ -1412,8 +1620,17 @@ loadPaymentCourses();
 
 // UPI payment link
 
+
 function updateUPILink() {
-  const amount = Number(document.getElementById("pay-amount").value);
+  const plan = document.getElementById("pay-course").value;
+
+  const plans = {
+    silver: { amount: 100, name: "Silver Plan" },
+    gold: { amount: 150, name: "Gold Plan" },
+    platinum: { amount: 200, name: "Platinum Plan" }
+  };
+
+  const amountInput = document.getElementById("pay-amount");
   const link = document.getElementById("upi-pay-link");
   const qrBox = document.getElementById("upi-qr");
   const qrMessage = document.getElementById("qr-message");
@@ -1421,18 +1638,24 @@ function updateUPILink() {
   qrBox.innerHTML = "";
   qrMessage.textContent = "";
 
-  if (!Number.isFinite(amount) || amount < 100) {
+  const selectedPlan = plans[plan];
+
+  if (!selectedPlan) {
+    amountInput.value = "";
     link.href = "#";
-    qrMessage.textContent = "QR Code बनाने के लिए कम से कम ₹100 राशि लिखें।";
+    qrMessage.textContent = "पहले Subscription Plan चुनें।";
     return;
   }
+
+  const amount = selectedPlan.amount;
+  amountInput.value = amount;
 
   const upiURL =
     "upi://pay?pa=" + encodeURIComponent(UPI_ID) +
     "&pn=" + encodeURIComponent("Vidya Sagar") +
     "&am=" + encodeURIComponent(amount.toFixed(2)) +
     "&cu=INR" +
-    "&tn=" + encodeURIComponent("Vidya Sagar Course Fee");
+    "&tn=" + encodeURIComponent("Vidya Sagar " + selectedPlan.name);
 
   link.href = upiURL;
 
@@ -1443,11 +1666,24 @@ function updateUPILink() {
       height: 220,
       correctLevel: QRCode.CorrectLevel.M
     });
-    qrMessage.textContent = "भुगतान राशि: ₹" + amount.toFixed(2);
+
+    qrMessage.textContent = "भुगतान राशि: ₹" + amount;
   } else {
     qrMessage.textContent = "QR Code लोड नहीं हुआ। पेज रिफ्रेश करके देखें।";
   }
 }
+
+// PLAN SELECT करने पर राशि और QR अपडेट करें
+document.getElementById("pay-course").addEventListener("change", updateUPILink);
+
+// VIP BUTTONS को PAYMENT FORM से जोड़ें
+document.querySelectorAll("[data-plan]").forEach(button => {
+  button.addEventListener("click", function () {
+    const planSelect = document.getElementById("pay-course");
+    planSelect.value = this.dataset.plan;
+    updateUPILink();
+  });
+});
 
 document.getElementById("pay-amount")
   .addEventListener("input", updateUPILink);
