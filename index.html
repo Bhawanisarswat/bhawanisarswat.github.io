@@ -1553,6 +1553,34 @@ updateStudentUI();
 const UPI_ID = "7850037243-ma31@ybl";
 
 // Payment course list
+  // PAYMENT COURSE LIST
+async function loadPaymentCourses() {
+  const select = document.getElementById("pay-course");
+
+  select.innerHTML = `
+    <option value="">अपना प्लान या कोर्स चुनें</option>
+    <option value="silver">Silver Plan – ₹100 (1 महीना)</option>
+    <option value="gold">Gold Plan – ₹150 (2 महीने)</option>
+    <option value="platinum">Platinum Plan – ₹200 (3 महीने)</option>
+  `;
+
+  const { data, error } = await supabaseClient
+    .from("courses")
+    .select("title")
+    .eq("is_published", true)
+    .order("created_at", { ascending: false });
+
+  if (!error) {
+    (data || []).forEach(course => {
+      const option = document.createElement("option");
+      option.value = course.title;
+      option.textContent = course.title;
+      select.appendChild(option);
+    });
+  }
+
+  addGovernmentPaymentOptions();
+}
 // Government PDF payment options
 function addGovernmentPaymentOptions() {
   const select = document.getElementById("pay-course");
@@ -1577,85 +1605,61 @@ function addGovernmentPaymentOptions() {
   });
 }
 
-// Payment course list
-async function loadPaymentCourses() {
-  const select = document.getElementById("pay-course");
 
-  const { data, error } = await supabaseClient
-    .from("courses")
-    .select("title")
-    .eq("is_published", true)
-    .order("created_at", { ascending: false });
 
-  if (error) {
-    select.innerHTML = '<option value="">कोर्स लोड नहीं हुए</option>';
-    return;
-  }
-
-  select.innerHTML = '<option value="">कोर्स चुनें</option>';
-
-  (data || []).forEach(course => {
-    const option = document.createElement("option");
-    option.value = course.title;
-    option.textContent = course.title;
-    select.appendChild(option);
-  });
-
-  addGovernmentPaymentOptions();
-}
-
-loadPaymentCourses();
-  document.getElementById("pay-course").addEventListener("change", function () {
-  const amountInput = document.getElementById("pay-amount");
-
-  if (this.value === "Class 12th Geography PDF") {
-    amountInput.value = "200";
-    amountInput.readOnly = true;
-  } else {
-    amountInput.readOnly = false;
-  }
-
-  updateUPILink();
-});
-
-// UPI payment link
-
+// PAYMENT SELECTION AND UPI QR
 
 function updateUPILink() {
   const plan = document.getElementById("pay-course").value;
-
-  const plans = {
-    silver: { amount: 100, name: "Silver Plan" },
-    gold: { amount: 150, name: "Gold Plan" },
-    platinum: { amount: 200, name: "Platinum Plan" }
-  };
-
   const amountInput = document.getElementById("pay-amount");
   const link = document.getElementById("upi-pay-link");
   const qrBox = document.getElementById("upi-qr");
   const qrMessage = document.getElementById("qr-message");
 
+  const fixedPayments = {
+    silver: { amount: 100, name: "Silver Plan" },
+    gold: { amount: 150, name: "Gold Plan" },
+    platinum: { amount: 200, name: "Platinum Plan" },
+    "Government PDF - history": { amount: 150, name: "History PDF" },
+    "Government PDF - political": { amount: 150, name: "Political Science PDF" },
+    "Government PDF - both": { amount: 300, name: "Both Government PDFs" },
+    "Class 12th Geography PDF": { amount: 200, name: "Geography PDF" }
+  };
+
   qrBox.innerHTML = "";
   qrMessage.textContent = "";
 
-  const selectedPlan = plans[plan];
+  const selected = fixedPayments[plan];
 
-  if (!selectedPlan) {
+  if (selected) {
+    amountInput.value = selected.amount;
+    amountInput.readOnly = true;
+  } else if (!plan) {
     amountInput.value = "";
+    amountInput.readOnly = true;
     link.href = "#";
-    qrMessage.textContent = "पहले Subscription Plan चुनें।";
+    qrMessage.textContent = "पहले प्लान या कोर्स चुनें।";
+    return;
+  } else {
+    amountInput.readOnly = false;
+  }
+
+  const amount = Number(amountInput.value);
+
+  if (!Number.isFinite(amount) || amount < 100) {
+    link.href = "#";
+    qrMessage.textContent = "कम से कम ₹100 राशि भरें।";
     return;
   }
 
-  const amount = selectedPlan.amount;
-  amountInput.value = amount;
+  const name = selected ? selected.name : plan;
 
   const upiURL =
     "upi://pay?pa=" + encodeURIComponent(UPI_ID) +
     "&pn=" + encodeURIComponent("Vidya Sagar") +
     "&am=" + encodeURIComponent(amount.toFixed(2)) +
     "&cu=INR" +
-    "&tn=" + encodeURIComponent("Vidya Sagar " + selectedPlan.name);
+    "&tn=" + encodeURIComponent("Vidya Sagar " + name);
 
   link.href = upiURL;
 
@@ -1669,37 +1673,39 @@ function updateUPILink() {
 
     qrMessage.textContent = "भुगतान राशि: ₹" + amount;
   } else {
-    qrMessage.textContent = "QR Code लोड नहीं हुआ। पेज रिफ्रेश करके देखें।";
+    qrMessage.textContent = "QR Code लोड नहीं हुआ। पेज रिफ्रेश करें।";
   }
 }
 
-// PLAN SELECT करने पर राशि और QR अपडेट करें
-document.getElementById("pay-course").addEventListener("change", updateUPILink);
+// कोर्स या प्लान बदलने पर राशि और QR अपडेट करें
+document.getElementById("pay-course")
+  .addEventListener("change", updateUPILink);
 
+// VIP PLAN BUTTONS
+document.querySelectorAll(".subscription-card [data-plan]")
+  .forEach(button => {
+    button.addEventListener("click", function () {
+      const selectedPlan = this.getAttribute("data-plan");
+      const planSelect = document.getElementById("pay-course");
 
-// VIP SUBSCRIPTION BUTTONS
-document.querySelectorAll(".subscription-card [data-plan]").forEach(button => {
-  button.addEventListener("click", function () {
-    const selectedPlan = this.getAttribute("data-plan");
-    const planSelect = document.getElementById("pay-course");
+      planSelect.value = selectedPlan;
+      updateUPILink();
 
-    planSelect.value = selectedPlan;
-
-    planSelect.dispatchEvent(new Event("change", {
-      bubbles: true
-    }));
-
-    document.getElementById("payment").scrollIntoView({
-      behavior: "smooth"
+      document.getElementById("payment").scrollIntoView({
+        behavior: "smooth"
+      });
     });
   });
-});
 
-
+// राशि बदलने पर QR अपडेट करें
 document.getElementById("pay-amount")
   .addEventListener("input", updateUPILink);
 
 updateUPILink();
+
+
+// UPI payment link
+ 
   
 // GOVERNMENT PDF PAYMENT SELECTION
 window.selectGovernmentPayment = function(choice) {
@@ -1971,7 +1977,7 @@ document.getElementById("unlockComputerPdf").addEventListener("click", async fun
 
 
 
-
+loadPaymentCourses();
 </script>
   
 
