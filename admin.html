@@ -439,11 +439,36 @@ async function loadPayments() {
 
         approveBtn.disabled = true;
 
-   const { error } = await supabaseClient
+ const approvedDate = new Date();
+const months = Number(item.duration_months);
+
+if (!Number.isFinite(months) || months < 1) {
+  alert("इस Payment में प्लान की अवधि सही नहीं है।");
+  approveBtn.disabled = false;
+  return;
+}
+
+// Expiry date निकालें
+const expiryDate = new Date(approvedDate);
+const originalDay = expiryDate.getDate();
+
+expiryDate.setDate(1);
+expiryDate.setMonth(expiryDate.getMonth() + months);
+
+const lastDay = new Date(
+  expiryDate.getFullYear(),
+  expiryDate.getMonth() + 1,
+  0
+).getDate();
+
+expiryDate.setDate(Math.min(originalDay, lastDay));
+
+const { error } = await supabaseClient
   .from("student_payments")
   .update({
     status: "approved",
-    approved_at: new Date().toISOString()
+    approved_at: approvedDate.toISOString(),
+    expires_at: expiryDate.toISOString()
   })
   .eq("id", item.id)
   .eq("status", "pending");
