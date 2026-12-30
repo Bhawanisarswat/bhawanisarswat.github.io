@@ -1146,6 +1146,22 @@ async function loadCourses() {
    actions.append(freeLink, pdf2Button, pdf3Button);
       body.append(actions);
     }
+        if (
+      course.title.toLowerCase().includes("agriculture") ||
+      course.title.toLowerCase().includes("कृषि")
+    ) {
+      const agricultureButton = document.createElement("button");
+      agricultureButton.type = "button";
+      agricultureButton.className = "btn";
+      agricultureButton.textContent = "🌾 Agriculture Study Notes खोलें";
+
+      agricultureButton.addEventListener("click", openAgriculturePdf);
+
+      const actions = document.createElement("div");
+      actions.style.cssText = "margin-top:15px";
+      actions.appendChild(agricultureButton);
+      body.appendChild(actions);
+    }
 
     card.append(top, body);
     container.append(card);
@@ -1193,6 +1209,40 @@ async function openGeographyPdf(pdfKey) {
   } catch (error) {
     if (pdfWindow) pdfWindow.close();
     alert("PDF नहीं खुली: " + error.message);
+  }
+}
+  // AGRICULTURE PDF
+async function openAgriculturePdf() {
+  const pdfWindow = window.open("about:blank", "_blank");
+
+  try {
+    const { data: userData, error: userError } =
+      await supabaseClient.auth.getUser();
+
+    if (userError || !userData.user) {
+      if (pdfWindow) pdfWindow.close();
+      alert("पहले Student Login करें।");
+      return;
+    }
+
+    const { data, error } =
+      await supabaseClient.functions.invoke("get-agriculture-pdf");
+
+    if (error) throw error;
+
+    if (!data || !data.url) {
+      throw new Error(data?.error || "PDF लिंक नहीं मिला।");
+    }
+
+    if (pdfWindow) {
+      pdfWindow.location.href = data.url;
+    } else {
+      window.location.href = data.url;
+    }
+
+  } catch (error) {
+    if (pdfWindow) pdfWindow.close();
+    alert("Agriculture PDF नहीं खुली: " + error.message);
   }
 }
 
@@ -1516,6 +1566,8 @@ function renderMyCourses(paymentList) {
 
     } else if (key === "government pdf - both") {
       addButton("दोनों PDF खोलें", () => openGovernmentPdf("both"));
+          } else if (key === "agriculture course") {
+      addButton("🌾 Agriculture Study Notes खोलें", () => openAgriculturePdf());
 
     } else if (key === "computer basic course") {
       addButton("Computer PDF खोलें", () => {
