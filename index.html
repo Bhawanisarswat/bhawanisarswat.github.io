@@ -761,8 +761,6 @@ footer {
         <div class="ico">📜</div>
         <h3>History – इतिहास</h3>
         <p>भारतीय एवं विश्व इतिहास के महत्वपूर्ण नोट्स।</p>
-        <p><strong>फीस: ₹150</strong></p>
-        <button class="btn" type="button" onclick="selectGovernmentPayment('history')">₹150 फीस जमा करें</button>
         <button class="btn" type="button" onclick="openGovernmentPdf('history')">🔒 History PDF खोलें</button>
         <p id="history-message" role="status"></p>
       </article>
@@ -770,9 +768,7 @@ footer {
       <article class="card">
         <div class="ico">⚖️</div>
         <h3>Political Science – राजनीति विज्ञान</h3>
-        <p>भारतीय संविधान एवं राजनीति विज्ञान के महत्वपूर्ण नोट्स।</p>
-        <p><strong>फीस: ₹150</strong></p>
-        <button class="btn" type="button" onclick="selectGovernmentPayment('political')">₹150 फीस जमा करें</button>
+        <p>भारतीय संविधान एवं राजनीति विज्ञान के महत्वपूर्ण नोट्स।</p> 
         <button class="btn" type="button" onclick="openGovernmentPdf('political')">🔒 Political Science PDF खोलें</button>
         <p id="political-message" role="status"></p>
       </article>
@@ -780,8 +776,6 @@ footer {
 
     <div style="text-align:center;margin-top:25px;">
       <h3>दोनों PDF एक साथ</h3>
-      <p>History + Political Science – ₹300</p>
-      <button class="btn" type="button" onclick="selectGovernmentPayment('both')">₹300 में दोनों PDF खरीदें</button>
       <button class="btn" type="button" onclick="openGovernmentPdf('both')">🔒 दोनों PDF खोलें</button>
       <p id="both-message" role="status"></p>
     </div>
@@ -1604,60 +1598,17 @@ updateStudentUI();
 // PAYMENT SYSTEM
 const UPI_ID = "7850037243-ma31@ybl";
 
-// Payment course list
-  // PAYMENT COURSE LIST
-async function loadPaymentCourses() {
+// VIP SUBSCRIPTION PLAN LIST
+function loadPaymentCourses() {
   const select = document.getElementById("pay-course");
 
   select.innerHTML = `
-    <option value="">अपना प्लान या कोर्स चुनें</option>
+    <option value="">अपना VIP प्लान चुनें</option>
     <option value="silver">Silver Plan – ₹100 (1 महीना)</option>
     <option value="gold">Gold Plan – ₹150 (2 महीने)</option>
     <option value="platinum">Platinum Plan – ₹200 (3 महीने)</option>
   `;
-
-  const { data, error } = await supabaseClient
-    .from("courses")
-    .select("title")
-    .eq("is_published", true)
-    .order("created_at", { ascending: false });
-
-  if (!error) {
-    (data || []).forEach(course => {
-      const option = document.createElement("option");
-      option.value = course.title;
-      option.textContent = course.title;
-      select.appendChild(option);
-    });
-  }
-
-  addGovernmentPaymentOptions();
 }
-// Government PDF payment options
-function addGovernmentPaymentOptions() {
-  const select = document.getElementById("pay-course");
-
-  const governmentCourses = [
-    "Government PDF - history",
-    "Government PDF - political",
-    "Government PDF - both"
-  ];
-
-  governmentCourses.forEach(title => {
-    const exists = Array.from(select.options).some(
-      option => option.value === title
-    );
-
-    if (!exists) {
-      const option = document.createElement("option");
-      option.value = title;
-      option.textContent = title;
-      select.appendChild(option);
-    }
-  });
-}
-
-
 
 // PAYMENT SELECTION AND UPI QR
 
@@ -1668,15 +1619,11 @@ function updateUPILink() {
   const qrBox = document.getElementById("upi-qr");
   const qrMessage = document.getElementById("qr-message");
 
-  const fixedPayments = {
-    silver: { amount: 100, name: "Silver Plan" },
-    gold: { amount: 150, name: "Gold Plan" },
-    platinum: { amount: 200, name: "Platinum Plan" },
-    "Government PDF - history": { amount: 150, name: "History PDF" },
-    "Government PDF - political": { amount: 150, name: "Political Science PDF" },
-    "Government PDF - both": { amount: 300, name: "Both Government PDFs" },
-    "Class 12th Geography PDF": { amount: 200, name: "Geography PDF" }
-  };
+const fixedPayments = {
+  silver: { amount: 100, name: "Silver Plan" },
+  gold: { amount: 150, name: "Gold Plan" },
+  platinum: { amount: 200, name: "Platinum Plan" }
+};
 
   qrBox.innerHTML = "";
   qrMessage.textContent = "";
@@ -1759,42 +1706,7 @@ updateUPILink();
 // UPI payment link
  
   
-// GOVERNMENT PDF PAYMENT SELECTION
-window.selectGovernmentPayment = function(choice) {
-  const select = document.getElementById("pay-course");
-  const amountInput = document.getElementById("pay-amount");
-
-  const options = {
-    history: { title: "Government PDF - history", amount: 150 },
-    political: { title: "Government PDF - political", amount: 150 },
-    both: { title: "Government PDF - both", amount: 300 }
-  };
-
-  const selected = options[choice];
-  if (!selected) return;
-
-  let option = Array.from(select.options).find(
-    item => item.value === selected.title
-  );
-
-  if (!option) {
-    option = document.createElement("option");
-    option.value = selected.title;
-    option.textContent = selected.title;
-    select.appendChild(option);
-  }
  
-  select.value = selected.title;
-  amountInput.value = selected.amount;
-  amountInput.readOnly = true;
-
-  updateUPILink();
-
-  document.getElementById("payment").scrollIntoView({
-    behavior: "smooth"
-  });
-};
-
 
 // GOVERNMENT PDF UNLOCK
 window.openGovernmentPdf = async function(choice) {
@@ -1877,7 +1789,8 @@ window.openGovernmentPdf = async function(choice) {
 };
 
 
-// Save payment details
+
+// Save VIP subscription payment details
 document.getElementById("payment-form")
   .addEventListener("submit", async function(e) {
     e.preventDefault();
@@ -1897,15 +1810,27 @@ document.getElementById("payment-form")
     const transactionId =
       document.getElementById("pay-transaction").value.trim();
 
-    if (!studentName || !courseTitle || !transactionId ||
-        !Number.isFinite(amount) || amount < 100) {
-      message.textContent =
-        "सभी जानकारी भरें। न्यूनतम राशि ₹100 है।";
+    const plans = {
+      silver: { name: "Silver Plan", amount: 100, months: 1 },
+      gold: { name: "Gold Plan", amount: 150, months: 2 },
+      platinum: { name: "Platinum Plan", amount: 200, months: 3 }
+    };
+
+    const selectedPlan = plans[courseTitle];
+
+    if (!studentName || !selectedPlan || !transactionId ||
+        !Number.isFinite(amount)) {
+      message.textContent = "कृपया नाम, सही VIP प्लान और Transaction ID भरें।";
+      return;
+    }
+
+    if (amount !== selectedPlan.amount) {
+      message.textContent = "चुने गए प्लान की राशि सही नहीं है।";
       return;
     }
 
     button.disabled = true;
-    message.textContent = "जानकारी जमा हो रही है...";
+    message.textContent = "पेमेंट जानकारी जमा हो रही है...";
 
     try {
       const { data: userData, error: userError } =
@@ -1913,45 +1838,19 @@ document.getElementById("payment-form")
 
       if (userError) throw userError;
 
-    
-const user = userData.user;
+      const user = userData.user;
 
-const governmentFees = {
-  "Government PDF - history": 150,
-  "Government PDF - political": 150,
-  "Government PDF - both": 300
-};
-
-if (Object.prototype.hasOwnProperty.call(governmentFees, courseTitle)) {
-  if (!user) {
-    throw new Error("फीस जमा करने से पहले Student Login करें।");
-  }
-
-  if (amount !== governmentFees[courseTitle]) {
-    throw new Error("इस PDF की निर्धारित फीस सही भरें।");
-  }
-}
-
-if (
-  (courseTitle === "Computer Basic Course" ||
-   courseTitle === "Class 12th Geography PDF") && !user
-) {
-  throw new Error("फीस जमा करने से पहले Student Login करें।");
-}
-
-if (
-  courseTitle === "Class 12th Geography PDF" &&
-  amount !== 200
-) {
-  throw new Error("Geography PDF की फीस ₹200 है।");
-}
-
+      if (!user) {
+        throw new Error("VIP Subscription लेने के लिए पहले Student Login करें।");
+      }
 
       const paymentData = {
-        user_id: user ? user.id : null,
+        user_id: user.id,
         student_name: studentName,
-        course_title: courseTitle,
-        amount: amount,
+        course_title: selectedPlan.name,
+        plan_name: selectedPlan.name,
+        duration_months: selectedPlan.months,
+        amount: selectedPlan.amount,
         transaction_id: transactionId,
         status: "pending"
       };
@@ -1963,19 +1862,22 @@ if (
       if (error) throw error;
 
       message.textContent =
-        "आपकी पेमेंट जानकारी जमा हो गई है। भुगतान की जाँच के बाद स्थिति अपडेट होगी।";
+        "आपकी " + selectedPlan.name +
+        " की पेमेंट जानकारी जमा हो गई है। Admin की जाँच और Approval के बाद सदस्यता शुरू होगी।";
 
-    this.reset();
-document.getElementById("pay-amount").readOnly = false;
-updateUPILink();
+      this.reset();
+      document.getElementById("pay-amount").readOnly = false;
+      updateUPILink();
+
     } catch (error) {
       message.textContent =
         "पेमेंट जानकारी जमा नहीं हुई: " + error.message;
+
     } finally {
       button.disabled = false;
     }
   });
-  
+
 // UNLOCK COMPUTER PDF
 document.getElementById("unlockComputerPdf").addEventListener("click", async function () {
   const message = document.getElementById("pdfMessage");
