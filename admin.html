@@ -410,16 +410,20 @@ async function loadPayments() {
     const card = document.createElement("div");
     card.className = "entry";
 
-    const details = [
-      "विद्यार्थी: " + (item.student_name || ""),
-      "कोर्स: " + (item.course_title || ""),
-      "राशि: ₹" + item.amount,
-      "UTR / Transaction ID: " + (item.transaction_id || ""),
-      "स्थिति: " + (item.status || "pending"),
-      "तारीख: " + (item.created_at
-        ? new Date(item.created_at).toLocaleString("hi-IN")
-        : "")
-    ];
+ const details = [
+  "विद्यार्थी: " + (item.student_name || ""),
+  "कोर्स / प्लान: " + (item.course_title || ""),
+  "राशि: ₹" + item.amount,
+  "प्लान अवधि: " + (item.duration_months || 0) + " महीने",
+  "UTR / Transaction ID: " + (item.transaction_id || ""),
+  "स्थिति: " + (item.status || "pending"),
+  "तारीख: " + (item.created_at
+    ? new Date(item.created_at).toLocaleString("hi-IN")
+    : ""),
+  "समाप्ति तिथि: " + (item.expires_at
+    ? new Date(item.expires_at).toLocaleDateString("hi-IN")
+    : "अभी निर्धारित नहीं")
+];
 
     details.forEach(line => {
       const p = document.createElement("p");
