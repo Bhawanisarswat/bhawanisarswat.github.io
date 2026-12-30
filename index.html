@@ -1485,83 +1485,108 @@ async function updateStudentUI() {
   }
 }
 
-  // MY COURSES
+
+// MY COURSES
 function renderMyCourses(paymentList) {
   const box = document.getElementById("my-courses");
   box.replaceChildren();
 
-  const approvedCourses = [
-    ...new Set(
-      paymentList
-        .filter(p => (p.status || "").trim().toLowerCase() === "approved")
-        .map(p => p.course_title)
-        .filter(Boolean)
-    )
-  ];
+  const now = new Date();
 
-  if (approvedCourses.length === 0) {
-    box.textContent = "अभी कोई कोर्स अनलॉक नहीं है। Admin की मंजूरी के बाद यहाँ दिखाई देगा।";
+  // सक्रिय VIP सदस्यता खोजें
+  const activePayment = paymentList.find(p => {
+    if ((p.status || "").trim().toLowerCase() !== "approved") {
+      return false;
+    }
+
+    let expiryDate = p.expires_at
+      ? new Date(p.expires_at)
+      : null;
+
+    if (
+      (!expiryDate || isNaN(expiryDate.getTime())) &&
+      p.approved_at &&
+      p.duration_months
+    ) {
+      expiryDate = new Date(p.approved_at);
+      expiryDate.setMonth(
+        expiryDate.getMonth() + Number(p.duration_months)
+      );
+    }
+
+    return expiryDate && expiryDate > now;
+  });
+
+  if (!activePayment) {
+    box.textContent =
+      "अभी आपकी VIP सदस्यता सक्रिय नहीं है। Admin Approval और सदस्यता शुरू होने के बाद सभी कोर्स यहाँ दिखाई देंगे।";
     return;
   }
 
-  approvedCourses.forEach(courseName => {
-    const key = courseName.trim().toLowerCase();
+  const expiryDate = activePayment.expires_at
+    ? new Date(activePayment.expires_at)
+    : (() => {
+        const date = new Date(activePayment.approved_at);
+        date.setMonth(
+          date.getMonth() + Number(activePayment.duration_months)
+        );
+        return date;
+      })();
 
-    const card = document.createElement("div");
-    card.style.cssText =
-      "background:white;border:1px solid #dce7f8;border-radius:14px;padding:18px;margin:12px 0;";
+  const planName =
+    activePayment.plan_name || activePayment.course_title || "VIP Plan";
 
-    const heading = document.createElement("h4");
-    heading.textContent = "📘 " + courseName;
-    card.appendChild(heading);
+  const card = document.createElement("div");
 
-    function addButton(label, action) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "btn";
-      button.style.margin = "5px";
-      button.textContent = label;
-      button.addEventListener("click", action);
-      card.appendChild(button);
-    }
+  card.style.cssText =
+    "background:white;border:1px solid #dce7f8;border-radius:14px;padding:18px;margin:12px 0;";
 
-    if (key === "class 12th geography pdf") {
-      const freeLink = document.createElement("a");
-      freeLink.href = "Geography1.pdf";
-      freeLink.target = "_blank";
-      freeLink.rel = "noopener";
-      freeLink.className = "btn";
-      freeLink.style.margin = "5px";
-      freeLink.textContent = "Geography PDF 1";
-      card.appendChild(freeLink);
+  const heading = document.createElement("h3");
+  heading.textContent = "👑 " + planName + " सक्रिय है";
+  card.appendChild(heading);
 
-      addButton("Geography PDF 2", () => openGeographyPdf("pdf2"));
-      addButton("Geography PDF 3", () => openGeographyPdf("pdf3"));
+  const expiry = document.createElement("p");
+  expiry.textContent =
+    "सदस्यता समाप्ति तिथि: " +
+    expiryDate.toLocaleDateString("hi-IN");
+  card.appendChild(expiry);
 
-    } else if (key === "government pdf - history") {
-      addButton("History PDF खोलें", () => openGovernmentPdf("history"));
+  const info = document.createElement("p");
+  info.textContent =
+    "आपकी सदस्यता में उपलब्ध अध्ययन सामग्री:";
+  card.appendChild(info);
 
-    } else if (key === "government pdf - political") {
-      addButton("Political Science PDF खोलें", () => openGovernmentPdf("political"));
+  function addButton(label, action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn";
+    button.style.margin = "5px";
+    button.textContent = label;
+    button.addEventListener("click", action);
+    card.appendChild(button);
+  }
 
-    } else if (key === "government pdf - both") {
-      addButton("दोनों PDF खोलें", () => openGovernmentPdf("both"));
-          } else if (key === "agriculture course") {
-      addButton("🌾 Agriculture Study Notes खोलें", () => openAgriculturePdf());
-
-    } else if (key === "computer basic course") {
-      addButton("Computer PDF खोलें", () => {
-        document.getElementById("unlockComputerPdf").click();
-      });
-
-    } else {
-      const note = document.createElement("p");
-      note.textContent = "इस कोर्स की अध्ययन सामग्री जल्द उपलब्ध होगी।";
-      card.appendChild(note);
-    }
-
-    box.appendChild(card);
+  // Geography
+  addButton("Geography PDF 1 (Free)", () => {
+    window.open("Geography1.pdf", "_blank", "noopener");
   });
+
+  addButton("Geography PDF 2", () => openGeographyPdf("pdf2"));
+  addButton("Geography PDF 3", () => openGeographyPdf("pdf3"));
+
+  // Government PDFs
+  addButton("History PDF खोलें", () => openGovernmentPdf("history"));
+  addButton("Political Science PDF खोलें", () => openGovernmentPdf("political"));
+
+  // Agriculture
+  addButton("🌾 Agriculture Study Notes खोलें", () => openAgriculturePdf());
+
+  // Computer
+  addButton("Computer PDF खोलें", () => {
+    document.getElementById("unlockComputerPdf").click();
+  });
+
+  box.appendChild(card);
 }
 
 // LOGOUT
