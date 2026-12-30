@@ -1959,11 +1959,20 @@ document.getElementById("unlockComputerPdf").addEventListener("click", async fun
 
     message.textContent = "आपकी PDF खुल रही है।";
 
-  } catch (error) {
+} catch (error) {
     if (pdfWindow) pdfWindow.close();
 
+    console.error("Computer PDF Error:", error);
+
     message.textContent =
-      error.message || "फीस Approved नहीं है या PDF नहीं खुल पाई।";
+      error.message || "PDF नहीं खुल पाई।";
+
+    if (error.context) {
+      try {
+        const details = await error.context.json();
+        message.textContent += " | " + (details.error || JSON.stringify(details));
+      } catch (_) {}
+    }
 
     if (error.message && error.message.includes("Payment not approved")) {
       message.textContent = "आपकी फीस अभी Admin द्वारा Approved नहीं हुई है।";
