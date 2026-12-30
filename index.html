@@ -1486,6 +1486,7 @@ async function updateStudentUI() {
 }
 
 
+
 // MY COURSES
 function renderMyCourses(paymentList) {
   const box = document.getElementById("my-courses");
@@ -1493,28 +1494,69 @@ function renderMyCourses(paymentList) {
 
   const now = new Date();
 
-  // सक्रिय VIP सदस्यता खोजें
-  const activePayment = paymentList.find(p => {
-    if ((p.status || "").trim().toLowerCase() !== "approved") {
+  // केवल Silver, Gold और Platinum प्लान मान्य होंगे
+  function getPlanInfo(payment) {
+    const name = (
+      payment.plan_name || payment.course_title || ""
+    ).trim().toLowerCase();
+
+    const plans = {
+      "silver plan": 1,
+      "gold plan": 2,
+      "platinum plan": 3
+    };
+
+    const months = plans[name];
+
+    if (!months || Number(payment.duration_months) !== months) {
+      return null;
+    }
+
+    return { name: payment.plan_name || payment.course_title, months };
+  }
+
+  function getExpiryDate(payment, months) {
+    if (payment.expires_at) {
+      const savedExpiry = new Date(payment.expires_at);
+
+      if (!isNaN(savedExpiry.getTime())) {
+        return savedExpiry;
+      }
+    }
+
+    if (!payment.approved_at) return null;
+
+    const date = new Date(payment.approved_at);
+    if (isNaN(date.getTime())) return null;
+
+    const originalDay = date.getDate();
+
+    date.setDate(1);
+    date.setMonth(date.getMonth() + months);
+
+    const lastDay = new Date(
+      date.getFullYear(),
+      date.getMonth() + 1,
+      0
+    ).getDate();
+
+    date.setDate(Math.min(originalDay, lastDay));
+
+    return date;
+  }
+
+  // केवल सही और Approved Subscription खोजें
+  const activePayment = paymentList.find(payment => {
+    if ((payment.status || "").trim().toLowerCase() !== "approved") {
       return false;
     }
 
-    let expiryDate = p.expires_at
-      ? new Date(p.expires_at)
-      : null;
+    const plan = getPlanInfo(payment);
+    if (!plan) return false;
 
-    if (
-      (!expiryDate || isNaN(expiryDate.getTime())) &&
-      p.approved_at &&
-      p.duration_months
-    ) {
-      expiryDate = new Date(p.approved_at);
-      expiryDate.setMonth(
-        expiryDate.getMonth() + Number(p.duration_months)
-      );
-    }
+    const expiry = getExpiryDate(payment, plan.months);
 
-    return expiryDate && expiryDate > now;
+    return expiry && expiry > now;
   });
 
   if (!activePayment) {
@@ -1523,18 +1565,8 @@ function renderMyCourses(paymentList) {
     return;
   }
 
-  const expiryDate = activePayment.expires_at
-    ? new Date(activePayment.expires_at)
-    : (() => {
-        const date = new Date(activePayment.approved_at);
-        date.setMonth(
-          date.getMonth() + Number(activePayment.duration_months)
-        );
-        return date;
-      })();
-
-  const planName =
-    activePayment.plan_name || activePayment.course_title || "VIP Plan";
+  const plan = getPlanInfo(activePayment);
+  const expiryDate = getExpiryDate(activePayment, plan.months);
 
   const card = document.createElement("div");
 
@@ -1542,7 +1574,7 @@ function renderMyCourses(paymentList) {
     "background:white;border:1px solid #dce7f8;border-radius:14px;padding:18px;margin:12px 0;";
 
   const heading = document.createElement("h3");
-  heading.textContent = "👑 " + planName + " सक्रिय है";
+  heading.textContent = "👑 " + plan.name + " सक्रिय है";
   card.appendChild(heading);
 
   const expiry = document.createElement("p");
@@ -1588,6 +1620,7 @@ function renderMyCourses(paymentList) {
 
   box.appendChild(card);
 }
+
 
 // LOGOUT
 document.getElementById('logout-btn').addEventListener('click', async function () {
