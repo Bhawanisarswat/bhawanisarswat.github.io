@@ -1365,6 +1365,7 @@ document.getElementById('login-btn').addEventListener('click', async function ()
   }
 });
   
+
 // LOGIN STATUS + STUDENT DASHBOARD
 async function updateStudentUI() {
   const message = document.getElementById('auth-message');
@@ -1376,7 +1377,7 @@ async function updateStudentUI() {
     return;
   }
 
- const user = data.session?.user || null;
+  const user = data.session?.user || null;
 
   document.getElementById('register-box').hidden = !!user;
   document.getElementById('login-box').hidden = !!user;
@@ -1389,78 +1390,53 @@ async function updateStudentUI() {
   if (!user) return;
 
   document.getElementById('dashboard-email').textContent = user.email;
-
   document.getElementById('dashboard-payment').textContent = 'लोड हो रहा है...';
   document.getElementById('dashboard-course').textContent = 'लोड हो रहा है...';
 
   try {
-    // विद्यार्थी के अपने पेमेंट रिकॉर्ड
     const { data: payments, error: paymentError } = await supabaseClient
       .from('student_payments')
-      .select('course_title, amount, status')
-      .eq('user_id', user.id);
+      .select('course_title, plan_name, duration_months, amount, status, approved_at, expires_at, created_at')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false });
 
     if (paymentError) throw paymentError;
 
-    // कोर्स की फीस
-    const { data: courses, error: courseError } = await supabaseClient
-      .from('courses')
-      .select('title, price');
-
-    if (courseError) throw courseError;
-
     const paymentList = payments || [];
-    renderMyCourses(paymentList);
-    
-    const courseList = courses || [];
 
-    const fixedFees = {
-      'class 12th geography pdf': 200,
-      'government pdf - history': 150,
-      'government pdf - political': 150,
-      'government pdf - both': 300
-    };
+    // नवीनतम स्वीकृत VIP प्लान
+    const approvedPayment = paymentList.find(
+      p => (p.status || '').trim().toLowerCase() === 'approved'
+    );
 
-    const normalize = value => (value || '').trim().toLowerCase();
+    let activePlan = null;
 
-    // अलग-अलग खरीदे गए कोर्स की सूची
-    const uniqueCourses = [...new Set(
-      paymentList.map(p => p.course_title).filter(Boolean)
-    )];
+    if (approvedPayment) {
+      let expiryDate = approvedPayment.expires_at
+        ? new Date(approvedPayment.expires_at)
+        : null;
 
-    let totalFee = 0;
-    let paidFee = 0;
-    const unlocked = [];
-
-    uniqueCourses.forEach(courseName => {
-      const key = normalize(courseName);
-
-      const course = courseList.find(
-        c => normalize(c.title) === key
-      );
-
-      const fee = fixedFees[key] ?? Number(course?.price || 0);
-
-      if (fee > 0) totalFee += fee;
-
-      const coursePayments = paymentList.filter(
-        p => normalize(p.course_title) === key
-      );
-
-      const approved = coursePayments.filter(
-        p => normalize(p.status) === 'approved'
-      );
-
-      paidFee += approved.reduce(
-        (sum, p) => sum + Number(p.amount || 0), 0
-      );
-
-      if (approved.length > 0) {
-        unlocked.push(courseName);
+      // यदि expires_at खाली है तो approved_at से अवधि निकालें
+      if (
+        (!expiryDate || isNaN(expiryDate.getTime())) &&
+        approvedPayment.approved_at &&
+        approvedPayment.duration_months
+      ) {
+        expiryDate = new Date(approvedPayment.approved_at);
+        expiryDate.setMonth(
+          expiryDate.getMonth() + Number(approvedPayment.duration_months)
+        );
       }
-    });
 
-    const remainingFee = Math.max(0, totalFee - paidFee);
+      if (expiryDate && expiryDate > new Date()) {
+        activePlan = {
+          ...approvedPayment,
+          expiryDate
+        };
+      }
+    }
+
+    const latestPayment = paymentList[0];
 
     const statusNames = {
       pending: 'Pending (जाँच जारी)',
@@ -1468,28 +1444,37 @@ async function updateStudentUI() {
       rejected: 'Rejected (भुगतान अस्वीकार)'
     };
 
-    const statuses = [...new Set(
-      paymentList.map(p =>
-        statusNames[normalize(p.status)] || p.status
-      )
-    )];
-
     document.getElementById('dashboard-payment').textContent =
-      statuses.length ? statuses.join(' | ') : 'कोई भुगतान रिकॉर्ड नहीं';
+      latestPayment
+        ? (statusNames[(latestPayment.status || '').trim().toLowerCase()] || latestPayment.status)
+        : 'कोई भुगतान रिकॉर्ड नहीं';
 
-    document.getElementById('dashboard-course').textContent =
-      unlocked.length
-        ? 'अनलॉक कोर्स: ' + unlocked.join(', ')
-        : 'अभी कोई कोर्स अनलॉक नहीं है।';
+    if (activePlan) {
+      const planName = activePlan.plan_name || activePlan.course_title || 'VIP Plan';
 
-    document.getElementById('dashboard-fee').textContent =
-      totalFee.toFixed(2);
+      document.getElementById('dashboard-course').textContent =
+        planName + ' सक्रिय है। समाप्ति तिथि: ' +
+        activePlan.expiryDate.toLocaleDateString('hi-IN');
 
-    document.getElementById('dashboard-paid').textContent =
-      paidFee.toFixed(2);
+      document.getElementById('dashboard-fee').textContent =
+        Number(activePlan.amount || 0).toFixed(2);
 
-    document.getElementById('dashboard-due').textContent =
-      remainingFee.toFixed(2);
+      document.getElementById('dashboard-paid').textContent =
+        Number(activePlan.amount || 0).toFixed(2);
+
+      document.getElementById('dashboard-due').textContent = '0.00';
+    } else {
+      document.getElementById('dashboard-course').textContent =
+        approvedPayment
+          ? 'आपकी सदस्यता समाप्त हो गई है या उसकी समाप्ति तिथि उपलब्ध नहीं है।'
+          : 'अभी कोई सक्रिय VIP सदस्यता नहीं है।';
+
+      document.getElementById('dashboard-fee').textContent = '0.00';
+      document.getElementById('dashboard-paid').textContent = '0.00';
+      document.getElementById('dashboard-due').textContent = '0.00';
+    }
+
+    renderMyCourses(paymentList);
 
   } catch (err) {
     document.getElementById('dashboard-payment').textContent =
@@ -1498,7 +1483,8 @@ async function updateStudentUI() {
     document.getElementById('dashboard-course').textContent =
       'कृपया बाद में दोबारा प्रयास करें।';
   }
-  }
+}
+
   // MY COURSES
 function renderMyCourses(paymentList) {
   const box = document.getElementById("my-courses");
