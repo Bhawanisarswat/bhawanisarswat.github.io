@@ -1160,6 +1160,23 @@ async function loadCourses() {
       actions.appendChild(agricultureButton);
       body.appendChild(actions);
     }
+    // RAJASTHAN GK PDF
+if (
+  (course.title || "").toLowerCase().includes("rajasthan") ||
+  (course.title || "").includes("राजस्थान")
+) {
+  const rajasthanButton = document.createElement("button");
+  rajasthanButton.type = "button";
+  rajasthanButton.className = "btn";
+  rajasthanButton.textContent = "🏰 Rajasthan GK PDF खोलें";
+
+  rajasthanButton.addEventListener("click", openRajasthanPdf);
+
+  const actions = document.createElement("div");
+  actions.style.cssText = "margin-top:15px";
+  actions.appendChild(rajasthanButton);
+  body.appendChild(actions);
+}
 
     card.append(top, body);
     container.append(card);
