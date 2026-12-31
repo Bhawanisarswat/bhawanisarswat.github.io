@@ -1243,6 +1243,39 @@ async function openAgriculturePdf() {
     alert("Agriculture PDF नहीं खुली: " + error.message);
   }
 }
+  async function openRajasthanPdf() {
+  const pdfWindow = window.open("about:blank", "_blank");
+
+  try {
+    const { data: userData, error: userError } =
+      await supabaseClient.auth.getUser();
+
+    if (userError || !userData.user) {
+      if (pdfWindow) pdfWindow.close();
+      alert("पहले Student Login करें।");
+      return;
+    }
+
+    const { data, error } =
+      await supabaseClient.functions.invoke("get-rajasthan-pdf");
+
+    if (error) throw error;
+
+    if (!data || !data.success || !data.url) {
+      throw new Error(data?.error || "PDF लिंक नहीं मिला।");
+    }
+
+    if (pdfWindow) {
+      pdfWindow.location.href = data.url;
+    } else {
+      window.location.href = data.url;
+    }
+
+  } catch (error) {
+    if (pdfWindow) pdfWindow.close();
+    alert("Rajasthan GK PDF नहीं खुली: " + error.message);
+  }
+}
 
 
 
@@ -1616,6 +1649,8 @@ function renderMyCourses(paymentList) {
 
   // Agriculture
   addButton("🌾 Agriculture Study Notes खोलें", () => openAgriculturePdf());
+  // Rajasthan GK
+addButton("🏰 Rajasthan GK PDF खोलें", () => openRajasthanPdf());
 
   // Computer
   addButton("Computer PDF खोलें", () => {
